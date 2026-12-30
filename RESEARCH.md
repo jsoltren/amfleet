@@ -11,7 +11,7 @@ No dimensioned drawing or floor plan of an Amfleet was found.
 | Item | Prototype | From |
 |---|---|---|
 | Length over the couplers | 85' 4" | W [1] |
-| Width, height, floor | 10' 6", 12' 8", 51.5" | W [1] |
+| Width, height, floor | 10' 6", 12' 8", 51.5" | W [1]. The NTSB [9] gives the same length and width but 14' 8" for the height: two feet more than the photos allow, so probably a slip |
 | Truck centers | 59' 6" | D; the camera fits agree |
 | Wheelbase | 102" | D |
 | Wheel diameter | 36" | W [1] |
@@ -45,7 +45,7 @@ and the ends of the car. Errors in the 3840-pixel pictures:
 - **So "long distance" has two meanings.** This model uses it for the Amfleet II. The 60-seat Amfleet I is not modelled.
 - **Booklet of August 1990 [6]:** the Amfleet I coach has "two lavatories at one end of the car"; the Amfleet II coach has 55 or 59 seats, and at one end "two lavatories and a dressing room".
 - **Numbers:** 21000 series at first; now 82500-82999 (I) and 25000-25124 (II) [1]. The roster [8] shows both kinds in use around 2000 to 2003.
-- **In service in October 2025:** 447 and 136 [1] [9].
+- **In service in October 2025:** 447 and 136 [1] [10].
 
 ## What tells the two apart (M, W)
 | | Amfleet I | Amfleet II |
@@ -101,7 +101,7 @@ Budd Pioneer III, report [5] section A1.1, pages A1-3 to A1-15 (PDF pages 81 to 
 - The box at the front left was moved from 211-245" to 221-247", and cut short, to clear the truck in curves.
 
 ## Paint schemes
-Dates: [3], which cites Amtrak's own guide of 2019 [10]. The names Phase IVb and VI mean the same scheme.
+Dates: [3], which cites Amtrak's own guide of 2019 [11]. The names Phase IVb and VI mean the same scheme.
 
 | Scheme | Copied from | How sure |
 |---|---|---|
@@ -112,7 +112,7 @@ Dates: [3], which cites Amtrak's own guide of 2019 [10]. The names Phase IVb and
 | NortheastDirect | [P8] | drawn by eye |
 | Phase V, Acela Regional | 82009, 82069 and 82513 [8], [P9], [P10] | shapes at the ends from photos; the middle one is a guess |
 | Phase VI | 25067 [P3], measured to about 2"; 25043 [P4], 25085 [P19], 25100 [P5]. Amfleet I after a model, [P6] | good for the II |
-| Phase VII | 82611 [P1] and 25003 [P2], measured to about 2"; color coding [11] | one side of each car seen; the other is taken to match |
+| Phase VII | 82611 [P1] and 25003 [P2], measured to about 2"; color coding [12] | one side of each car seen; the other is taken to match |
 
 - Every Amfleet II came from Budd in Phase III, so there is no Phase I or II sheet for it. Phase V was worn by Amfleet Is.
 - Business class in Phase VII has light blue ends instead of green ([P22] to [P24]). Not provided.
@@ -153,26 +153,26 @@ Everything that was used, looked at, or tried. "Not opened" means that the link 
 6. "Amtrak's Passenger Trains", Amtrak Public Affairs, August 1990, booklet, David Mangold Collection, `NRPC Amtrak's Passenger Trains 8-1990.pdf` in http://www.multimodalways.org/docs/railroads/companies/Amtrak/
 7. "A Guide To Amtrak's Paint Schemes", TrainWeb, http://www.trainweb.org/amtrakpix/paintschemes/paintschemes.html
 8. "Amtrak's Amfleet I Coach Roster Photos", TrainWeb, http://www.trainweb.org/amtrakpix/locoshots/amfleet1/AMFLEET1.html. Photos by Geno Dailey of 82009 (July 24, 2000), 82069, 82513 (August 2002), 21267 (September 17, 2002) and 21160 (August 4, 2003)
+9. "Head-on Collision of National Railroad Passenger Corporation (Amtrak) Passenger Trains Nos. 151 and 168, Astoria, Queens, New York, July 23, 1984", National Transportation Safety Board, NTSB/RAR-85/09, `NTSB_RAR-85-09.pdf`, https://commons.wikimedia.org/wiki/File:NTSB_RAR-85-09.pdf. Describes the Amfleet coaches on its page 16; no floor plan
 
 **Cited by the articles above for figures used here; not read directly**
 
-9. "5-year plan FY26-31", Amtrak, p. 74, `Amtrak-Service-Asset-Line-Plans-FY26-31.pdf`, https://www.amtrak.com/content/dam/projects/dotcom/english/public/documents/corporate/businessplanning/Amtrak-Service-Asset-Line-Plans-FY26-31.pdf. Through [1]
-10. "Official Paint Scheme and Logo Branding Guide", Amtrak, February 2019, `Amtrak Livery and Logo Guide 2-8-19.pdf`, https://history.amtrak.com/archives/amtrak-livery-and-logo-guide-2018/@@download/item/Amtrak%20Livery%20and%20Logo%20Guide%202-8-19.pdf (dead link). Through [3]
+10. "5-year plan FY26-31", Amtrak, p. 74, `Amtrak-Service-Asset-Line-Plans-FY26-31.pdf`, https://www.amtrak.com/content/dam/projects/dotcom/english/public/documents/corporate/businessplanning/Amtrak-Service-Asset-Line-Plans-FY26-31.pdf. Through [1]
+11. "Official Paint Scheme and Logo Branding Guide", Amtrak, February 2019, `Amtrak Livery and Logo Guide 2-8-19.pdf`, https://history.amtrak.com/archives/amtrak-livery-and-logo-guide-2018/@@download/item/Amtrak%20Livery%20and%20Logo%20Guide%202-8-19.pdf (dead link). Through [3]
 
 **Looked at for background**
 
-11. "Amtrak adds color coding to railcar paint scheme", *Trains*, https://www.trains.com/trn/news-reviews/news-wire/amtrak-adds-color-coding-to-railcar-paint-scheme
-12. Angela Cotey, "Walthers HO scale Amfleet coaches and club cars", *Model Railroader*, September 15, 2014, https://www.trains.com/mrr/news-reviews/reviews/staff-reviews/walthers-ho-scale-amfleet-coaches-and-club-cars/
-13. "Amtrak, Part III, Model Car Part I - Amfleet", Richmond Terminal RR, September 2014, https://richmond-terminal.blogspot.com/2014/09/amtrak-part-iii-model-car-part-i-amfleet.html
-14. "Viewliner", Wikipedia, https://en.wikipedia.org/wiki/Viewliner
-15. "Amtrak Passenger Advised To Contact Customer Service After Noticing Incorrect Signage On Amfleet", TheTravel, https://www.thetravel.com/amtrak-passenger-advised-to-contact-customer-service-after-noticing-incorrect-signage-on-amfleet/ (search summary)
+12. "Amtrak adds color coding to railcar paint scheme", *Trains*, https://www.trains.com/trn/news-reviews/news-wire/amtrak-adds-color-coding-to-railcar-paint-scheme
+13. Angela Cotey, "Walthers HO scale Amfleet coaches and club cars", *Model Railroader*, September 15, 2014, https://www.trains.com/mrr/news-reviews/reviews/staff-reviews/walthers-ho-scale-amfleet-coaches-and-club-cars/
+14. "Amtrak, Part III, Model Car Part I - Amfleet", Richmond Terminal RR, September 2014, https://richmond-terminal.blogspot.com/2014/09/amtrak-part-iii-model-car-part-i-amfleet.html
+15. "Viewliner", Wikipedia, https://en.wikipedia.org/wiki/Viewliner
+16. "Amtrak Passenger Advised To Contact Customer Service After Noticing Incorrect Signage On Amfleet", TheTravel, https://www.thetravel.com/amtrak-passenger-advised-to-contact-customer-service-after-noticing-incorrect-signage-on-amfleet/ (search summary)
 
 **Not opened**
 
-16. "Digging into the Archives: Introducing Amfleet", Amtrak, https://history.amtrak.com/blogs/blog/digging-into-the-archives-introducing-amfleet (dead link; an old copy is linked from [1])
-17. "Amfleet II food service car No. 28000, 1980s", Amtrak, https://history.amtrak.com/archives/amfleet-ii-food-service-car-no.-28000-1980s (dead link)
-18. "A Brief History of Amtrak Paint Schemes and Liveries", Amtrak, https://www.amtrak.com/livery-paint-scheme-history (refuses automated requests)
-19. `NTSB_RAR-85-09.pdf`, National Transportation Safety Board railroad accident report RAR-85/09, https://upload.wikimedia.org/wikipedia/commons/9/9d/NTSB_RAR-85-09.pdf (dead link)
+17. "Digging into the Archives: Introducing Amfleet", Amtrak, https://history.amtrak.com/blogs/blog/digging-into-the-archives-introducing-amfleet (dead link; an old copy is linked from [1])
+18. "Amfleet II food service car No. 28000, 1980s", Amtrak, https://history.amtrak.com/archives/amfleet-ii-food-service-car-no.-28000-1980s (dead link)
+19. "A Brief History of Amtrak Paint Schemes and Liveries", Amtrak, https://www.amtrak.com/livery-paint-scheme-history (refuses automated requests)
 20. `dot_46408_DS1.pdf`, National Transportation Safety Board report PB88-916301, https://rosap.ntl.bts.gov/view/dot/46408/dot_46408_DS1.pdf (refuses automated requests). Its search summary describes a car built by Budd in 1977
 21. "Refreshing the Amfleet", Amtrak, https://history.amtrak.com/blogs/blog/amfleets-new-look (dead link; seen as a search result)
 22. `Crashworthiness Testing of Amtrak's Traditional Coach Seat Safety of High-Speed Ground Transportation SYstems.pdf`, Federal Railroad Administration, https://railroads.dot.gov/sites/fra.dot.gov/files/fra_net/15072/Crashworthiness%20Testing%20of%20Amtrak's%20Traditional%20Coach%20Seat%20Safety%20of%20High-Speed%20Ground%20Transportation%20SYstems.pdf (refuses automated requests)
