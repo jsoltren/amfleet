@@ -1,8 +1,8 @@
 // Amtrak Amfleet I and Amfleet II coaches (Budd, 1975-77 and 1980-83).
-// Parametric HO model for 3D printing, made for a 0.4 mm nozzle. Output is in millimetres.
+// Parametric HO model for 3D printing, made for a 0.4 mm nozzle. Output is in millimeters.
 //
 // Prototype dimensions are in INCHES and pass through s().
-// Mechanical things (walls, clearances, screws) are in real MILLIMETRES.
+// Mechanical things (walls, clearances, screws) are in real MILLIMETERS.
 //
 // Axes: X along the car, Y across, Z up from top of rail. X = 0 is the end wall at the restroom end: the end with the group of four
 // windows. The other group has five. The body itself has that arrangement, so it is the same in every car.
@@ -76,8 +76,8 @@ z_bol   = 7.8;                      // underside of the bolster, mm
 bowl_d  = s(22);                    // center plate                                    [S]
 recess  = .9;                       // the end walls lie this far inside the end of the shell, mm
 x_in    = recess + 1.2;             // inside of the end walls, mm
-boss    = [5.2, 8.7, 5.0];          // shell screw blocks in the vestibules: width, inner edge from the centre, height, mm
-y_scr   = 11.2;                     // shell screws, mm from the centre line: inside of the step wells
+boss    = [5.2, 8.7, 5.0];          // shell screw blocks in the vestibules: width, inner edge from the center, height, mm
+y_scr   = 11.2;                     // shell screws, mm from the center line: inside of the step wells
 z_seat  = 6.8;                      // where the heads of the truck screws bear, mm
 gap_sk  = .15;                      // between the shell and the step wells below it, mm
 
@@ -134,7 +134,7 @@ module trims_2d() intersection() {
   sec(relief);
   union() {
     bands_2d(ribs_lo);  bands_2d(ribs_hi);
-    bands_2d([band[0]-2, band[1]+2], .75);                                                          // mouldings along the painted band
+    bands_2d([band[0]-2, band[1]+2], .75);                                                          // moldings along the painted band
   }
 }
 module roof_2d() intersection() { sec(relief); for (i=[-13:13]) translate([i*1.2-line/2,s(z_ribs)]) square([line,30]); }
@@ -167,7 +167,7 @@ module trim() {
 module at_end2(i) if (i==0) children(); else translate([s(Lb),0]) mirror([1,0]) children();
 module signs_2d(g=0) for (i=door_ends) at_end2(i) offset(delta=s(g)) rbox(50.4, 70.9, 114.6, 122.9, .5);     // train name sign
 module sign_glass_2d() if (long) rbox(98, 113, 93.2, 98.6, 2.6); else for (i=[0,1]) at_end2(i) rbox(53, 68.2, 115.9, 121.6, 2.6);
-// Flat end wall in the open end of the body, with the frame of the diaphragm round the end door
+// Flat end wall in the open end of the body, with the frame of the diaphragm around the end door
 module end_cut() difference() {                                                                     // leaves the middle flush with the end of the car
   along_mm([-5,recess]) sec(-.85, 0);
   translate([-10,-s(30),0]) cube([20,s(60),100]);
@@ -200,7 +200,7 @@ module mounts() {
 module screw_holes() both_ends() for (k=[-1,1]) translate([s(door_x),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
 
 // Ceiling, from photos of both types (RESEARCH.md): a flat panel down the middle between two light strips, then coves that curve down to the
-// luggage racks. Lower and flat over the vestibules. Solid from here up to the roof. The panel starts in mid-air: print the shell with
+// luggage racks. Lower and flat over the vestibules. Solid from here up to the roof. The panel starts in midair: print the shell with
 // supports down the middle.
 z_pan  = 134.5;  y_pan = 30;         // underside and half width of the panel          [M]
 z_cov  = 136.5;                      // where the coves meet the edge of the panel
@@ -258,7 +258,7 @@ module shell() difference() {
       body(-1.6, 0);
       both_sides() for (i=door_ends) at_end2(i) offset(line/2) door_win_2d();
     }
-    difference() {                                                                                  // rubber frame round the window in the door
+    difference() {                                                                                  // rubber frame around the window in the door
       intersection() { body(-.25); both_sides() for (i=door_ends) at_end2(i) ring(line) door_win_2d(); }
       body(-1, 0);
     }
@@ -318,18 +318,18 @@ module equipment() {
   ebox(-1, [721,744], [30,46], 21, 27);  ebox(-1, [721,744], [30,40], 25);
   cabinet(-1, [743,768], 21);
   pipe(-1, [246,427], 30, 36, 4);
-  inch([250,742], [-7,7], [31,z_cbi+.5]);                                                           // centre spine: not on the real car, stiffens the floor
+  inch([250,742], [-7,7], [31,z_cbi+.5]);                                                           // center spine: not on the real car, stiffens the floor
 }
 // What hangs from the body at each truck. On the Pioneer III truck the bolster stays square to the body, held by the anchor rods, and the frame turns
 // under it. So the bolster with its springs, the rods and their brackets are part of the chassis here.
-// x is inches from the truck centre, toward the nearer end of the car.
+// x is inches from the truck center, toward the nearer end of the car.
 y_spr = 45;                                                                                         // springs 90 in apart           [D]
 y_rod = 54;  z_rod = 20;                                                                            // anchor rods 108 in apart, 20 in up  [D]
 module lying(x, y, z, d) translate([s(x[0]),s(y),s(z)]) rotate([0,90,0]) cylinder(d=s(d), h=s(x[1]-x[0]));
 module bolster() difference() {
   union() {
     translate([-2.6,-s(40),z_bol]) cube([5.2,s(80),z_cb-z_bol+.2]);
-    translate([0,0,z_bol]) cylinder(d=bowl_d+2.9, h=z_cb-z_bol+.2);                                  // round the center bowl
+    translate([0,0,z_bol]) cylinder(d=bowl_d+2.9, h=z_cb-z_bol+.2);                                  // around the center bowl
     for (k=[-1,1]) translate([0,k*5.35,z_bol-.4]) cylinder(d=2.2, h=1);                              // side bearings, .4 above the frame
   }
   translate([0,0,z_bol-1]) cylinder(d=bowl_d+.5, h=z_piv-z_bol+1);
@@ -641,7 +641,7 @@ module assembly() {
   trucks_on() { color("#333") truck(); color("#987") axles() wheelset(); }
 }
 // Whole car fused into one solid, for sharing and viewing. Parts overlap by a few hundredths of a
-// millimetre so that they join, and the bearings are filled. Not meant to be taken apart.
+// millimeter so that they join, and the bearings are filled. Not meant to be taken apart.
 module assembled() {
   the_shell();
   translate([0,0,.02]) the_chassis();

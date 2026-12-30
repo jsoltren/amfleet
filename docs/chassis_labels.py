@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Labelled drawings of the chassis and truck, drawn from the exported STLs.
+"""Labeled drawings of the chassis and truck, drawn from the exported STLs.
 
     python3 docs/chassis_labels.py      # needs numpy and pycairo; writes docs/chassis_labels.pdf
 
@@ -31,14 +31,14 @@ PARTS = [
  ('R5', 412, 486, 23, 40, SEEN, 'Air reservoir', '412-486, 23-38', ''),
  ('R6', 576, 613, 15, 36, UNKNOWN, 'Tall cabinet', '576-613, 15-42', ''),
  ('R7', 629, 660, 30, 40, LIKELY, '480 V connections', '629-660, 30-38', 'Boxes with sockets on the front, for head-end power'),
- ('R8', 670, 703, 30, 40, LIKELY, '480 V connections', '670-703, 31-39', 'As R7'),
+ ('R8', 670, 703, 30, 40, LIKELY, '480 V connections', '670-703, 31-39', 'Same as R7'),
  ('L1', 221, 247, 21, -36, UNKNOWN, 'Cabinet', '211-245, 21-31', 'Moved, and cut short, to clear the truck in curves'),
  ('L2t', 307, 389, 21, -32, LIKELY, 'Waste tank?', '307-389, 21-37', 'Slanted end. Not on Amfleet I 21020'),
  ('L3', 426, 481, 21, -36, LIKELY, 'Battery box', '426-481, 21-41', ''),
  ('L4', 508, 564, 21, -36, LIKELY, 'Battery box', '508-564, 22-41', ''),
  ('L5', 571, 608, 20, -36, UNKNOWN, 'Cabinet', '571-608, 20-42', ''),
  ('L6', 623, 641, 23, -36, UNKNOWN, 'Small cabinet', '623-641, 23-41', ''),
- ('L7', 665, 721, 18, -36, LIKELY, 'Air conditioning compressor', '665-721, 20-40', 'As R3. The model has it 2 in lower'),
+ ('L7', 665, 721, 18, -36, LIKELY, 'Air conditioning compressor', '665-721, 20-40', 'Same as R3. The model has it 2 in lower'),
  ('L8', 721, 744, 21, -38, LIKELY, 'Duct to the compressor', '721-743, 21-25', ''),
  ('L9', 743, 768, 21, -36, UNKNOWN, 'Cabinet', '743-768, 21-42', ''),
 ]
@@ -319,7 +319,7 @@ def main():
     p.image(view(tr, (1, 0, 0), (0, 1, 0), (x0, -32, 66, 32), 10), ox, cy - 32 * k, 132 * k)
     p.text(ox, cy - 32 * k - 8, 'From above', 9, True)
     side_names(p, [(ox + (x - x0) * k, cy - y * k, name, st, m) for x, y, name, st, m in TRUCK_TOP], (ox - 26, ox + 132 * k + 40), cy)
-    for i, s_ in enumerate(('The bearings are inside the wheels, so the wheels are in plain view. The real frame is two halves that can twist against each other: that is not modelled.',
+    for i, s_ in enumerate(('The bearings are inside the wheels, so the wheels are in plain view. The real frame is two halves that can twist against each other: that is not modeled.',
                             'The bolster, springs and anchor rods are on the chassis: see page 4.',
                             'stl/truck_metal is the same but for smaller bearings, for bought wheelsets. Wheels are 36 in, as on the real car.')):
         p.text(36, 536 + i * 14, s_, 9)
@@ -327,7 +327,7 @@ def main():
     c.show_page()
 
     # ---- page 6: evidence
-    p = Page(c, 'How each part was checked', 'Inches from the restroom end and above the rail. Measured by solving for the camera from windows, wheels and ends.')
+    p = Page(c, 'How each part was checked', 'Inches from the restroom end and above the rail. Measured by solving for the camera from windows, wheels, and ends.')
     y, cx = 74, (210, 290, 400)
     for side, head, car in (('R', 'Right side', '82611, Amfleet I'), ('L', 'Left side', '25003, Amfleet II')):
         y += 8
@@ -341,10 +341,10 @@ def main():
                 p.text(x, y, s_, 8.6, x == cx[0])
         y += 16
     y += 6
-    for s_ in ('The equipment was taken to hang about 48 in out from the middle. If it hangs further in, its place along the car is off by some inches.',
+    for s_ in ('The equipment was taken to hang about 48 in out from the middle. If it hangs farther in, its place along the car is off by some inches.',
                'Amfleet I 21020, seen square from the side, has the same boxes on the left as Amfleet II 25003, but no tank.',
                'No photo of the right side of an Amfleet II was measured: there the model copies the Amfleet I. Nor was any photo of the underside found, so how far across the boxes reach is a guess.',
-               'Photos: 82611 "Phase VII Amfleet I car on Amtrak Vermonter November 2025", 25003 "Amtrak Phase VII Amfleet II" (Wikimedia Commons); 21020 in "50 Years of Amfleet",',
+               'Photos: 82611 "Phase VII Amfleet I car on Amtrak Vermonter November 2025," 25003 "Amtrak Phase VII Amfleet II" (Wikimedia Commons); 21020 in "50 Years of Amfleet,"',
                'Passenger Train Journal.'):
         p.text(36, y, s_, 8.2)
         y += 12

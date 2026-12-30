@@ -13,13 +13,13 @@
 
 The cars with restrooms are the real ones. **The ones without are made up:** every Amfleet coach found has two restrooms at one end.
 
-Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Nothing here has been test-printed yet.** It passes the software checks under "Rebuilding", and the
-screws, axle clips and wheels are those of the M3 below. Print one truck and one set of wheels first.
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Nothing here has been test-printed yet.** It passes the software checks under "Rebuilding," and the
+screws, axle clips, and wheels are based on those of the M3 below. Print one truck and one set of wheels first.
 
 ## Family photo
-![NYC Subway R46, LIRR M3 and Amfleet I on three tracks](docs/family.jpg)
+![NYC Subway R46, LIRR M3, and Amfleet I on three tracks](docs/family.jpg)
 
-Three stainless steel cars of the Northeast, all in HO and all made the same way, as they looked in about 2001. From the left:
+Three stainless steel cars of the Northeast, all in HO and all made the same way, as they looked around 2001. From the left:
 - [**NYC Subway R46**](https://github.com/jsoltren/nyc_subway_r46)
 - [**Long Island Rail Road and Metro-North M3**](https://github.com/jsoltren/lirr_mnr_m3). "The M3" below means that project.
 - **Amfleet I**, this one, in Acela Regional paint
@@ -35,7 +35,7 @@ Neither of the others is needed to build this one.
 | `interior_short_front_restroom` | 1 | Amfleet I: front half of the interior, with two restrooms | 140 x 29 |
 | `interior_short_front_plain` | 1 | the same half without restrooms, instead of the one above | 140 x 29 |
 | `interior_short_rear` | 1 | Amfleet I: rear half, the same with either front | 145 x 29 |
-| `interior_long_front_restroom` | 1 | Amfleet II: front half, with two restrooms, dressing room and closet | 129 x 29 |
+| `interior_long_front_restroom` | 1 | Amfleet II: front half, with two restrooms, dressing room, and closet | 129 x 29 |
 | `interior_long_front_plain` | 1 | the same half without them, instead of the one above | 129 x 29 |
 | `interior_long_rear` | 1 | Amfleet II: rear half, the same with either front | 156 x 29 |
 | `truck` | 2 | Budd Pioneer III truck in one piece | 37 x 14 |
@@ -50,7 +50,7 @@ Trucks and wheels are the same for both cars.
 Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), 8 more for `wheels_hollow` (all self-tapping), glue for the interior and for
 the solid `wheels`, body-mount knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
-![Exploded view of the Amfleet II: shell, the two halves of the interior, chassis and trucks](docs/exploded.jpg)
+![Exploded view of the Amfleet II: shell, the two halves of the interior, chassis, and trucks](docs/exploded.jpg)
 
 The pictures are computer renderings of the STLs, painted, with the decals on and clear sheet in the windows. Couplers are not shown.
 
@@ -61,7 +61,7 @@ Times and weights are estimates from slicing these files in Bambu Studio 2.9.2 f
 Print every part the way its STL lies. The long ones lie diagonally on purpose: do not let auto-arrange turn them.
 
 **Recommended with a Garolite (G10) build plate,** as for the M3:
-- Bed at 65 C for PLA, with a 10 minute warm-up before the print starts.
+- Bed at 65 °C for PLA, with a 10-minute warm-up before the print starts.
 - A 5 mm brim on all the big pieces: "Outer brim only" for the chassis and interior halves, "Outer and inner brim" for the shell.
   With it the shell and the chassis still fit the 256 mm bed, with 6 mm or more to spare.
 
@@ -79,19 +79,20 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 One car, all printed, is about 12 hours and 155 g.
 
-- **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, so it starts in mid-air. Supports also go under the four
-  screw blocks at the ends: scrape those flat, the chassis seats there. The luggage racks need none.
-- **The chassis needs a few, 0.1 g, and only at its corners,** under ledges of the step wells. They face up into the shell and do not show.
-- If the axles fall out of the trucks, raise `clip_grip` in `amfleet.scad` by .04 at a time; if they are hard to push in, lower it. It does not change how freely they turn.
+- **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, so it starts in midair. Supports also go under the four
+  screw blocks at the ends. Scrape those flat, because the chassis seats there. The luggage racks need none.
+- **The chassis needs only a few, about 0.1 g,** at its corners, under the ledges of the step wells. Any marks they leave do not show.
+- If the axles fall out of the trucks, raise `clip_grip` in `amfleet.scad` by 0.04 at a time; if they are hard to push in, lower it. It does not change how freely they turn.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
 ## Putting it together
 The front is the restroom end: the end with a group of **four** windows. The other group has five.
 
-1. **Wheels.** Screw or glue the printed wheelsets together, or choose bought ones: see "Wheels".
+1. **Wheels.** Screw or glue the printed wheelsets together, or choose bought ones: see "Wheels."
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the bearings and turns there.
 3. Glue the two halves of the interior onto the chassis, front half at the front. On the Amfleet II that is the end of the chassis with the step wells.
-   On the Amfleet I both ends have them: there the two small boxes with three sockets each are toward the rear. See `docs/chassis_labels.pdf`. Trim the brim off the cut edges first. Keep glue out of the screw holes.
+   On the Amfleet I both ends have them: the two small boxes with three sockets each are toward the rear. See `docs/chassis_labels.pdf`.
+   Trim the brim off the cut edges first. Keep glue out of the screw holes.
 4. Lower the shell over both. Screw it on from below through the four holes near the ends, M2 x 6.
 5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
    Do not use longer screws: they hit the end of the hole, or come up through the floor.
@@ -99,24 +100,24 @@ The front is the restroom end: the end with a group of **four** windows. The oth
 
 The steps below the doors belong to the chassis, not to the shell, so that the shell can stand level on the bed. Paint them silver, like the shell; the seam is at the bottom edge of the side.
 
-![End of an Amfleet I: diaphragm, marker lights, door and step well](docs/end.jpg)
+![End of an Amfleet I: diaphragm, marker lights, door, and step well](docs/end.jpg)
 
 ## Interior
 ![Interiors: Amfleet I and II, each with and without restrooms](docs/interior.jpg)
 
 ![Amfleet I with a wall taken away](docs/cutaway.jpg)
 
-- **Halves:** each interior is cut across the floor between two rows of seats, so any half fits the bed straight. Only the front half depends on the restrooms.
-- **Restrooms:** two at the front, one on each side of the aisle. On the Amfleet II a dressing room and a closet follow.
+- **Halves:** each interior is cut across the floor between two rows of seats, so each half fits the bed without being turned. Only the front half depends on the restrooms.
+- **Restrooms:** two at the front, one on each side of the aisle. On the Amfleet II, a dressing room and a closet follow.
 - Seats are two and two, 39 in apart on the Amfleet I and 51 in on the Amfleet II. One of the Amfleet II's 59 is the single accessible seat.
-- **Seat counts are published. Where each row, closet and baggage rack stands is not:** no floor plan was found. See RESEARCH.md.
+- **Seat counts are published. The places of the rows, closets, and baggage racks are not:** no floor plan was found. See [RESEARCH.md](RESEARCH.md).
 
 ## Chassis
 The equipment follows photos of 82611 (right side) and 25003 and 21020 (left side). The Amfleet II has a large tank on the left that the Amfleet I does not, and no step wells at the rear.
-On the Amfleet II the right side is assumed to be the Amfleet I's.
+The right side of the Amfleet II is assumed to match the Amfleet I's.
 
-`docs/chassis_labels.pdf` names every part of both chassis and the truck, how sure that is, and where it was measured.
-`python3 docs/chassis_labels.py` redraws it from the STLs; it needs numpy and pycairo.
+`docs/chassis_labels.pdf` names every part of both chassis and the truck, and shows how certain each name is and where the part was measured.
+`python3 docs/chassis_labels.py` redraws it from the STLs; it needs NumPy and pycairo.
 
 ## Wheels
 ![Truck with its wheels, and a wheelset that screws together, taken apart](docs/truck.jpg)
@@ -136,20 +137,20 @@ So there are three ways to do it:
 2. **Bought wheels, for running:** `truck_metal` + metal wheelsets. Nothing else to print.
 3. **Bought wheels in trucks you already have:** `truck` + `wheels_metal` + metal wheelsets.
 
-Amfleets have **36 in wheels**, so these are 10.5 mm across the tread. The wheels of the M3 and the R46 are 33 in: they fit the trucks, but the car would sit 0.4 mm low.
+Amfleets have **36-inch wheels**, so these are 10.5 mm across the tread. The wheels of the M3 and the R46 are 33 inches: they fit the trucks, but the car would sit 0.4 mm low.
 
-**Printed, screwed together (`wheels_hollow`).** Trim the brim off the axles, hold one against the back of a wheel and drive an M2 x 6 self-tapping pan head screw through the wheel into
+**Printed, screwed together (`wheels_hollow`).** Trim the brim off the axles, hold one against the back of a wheel and drive an M2 x 6 self-tapping pan-head screw through the wheel into
 it, then do the other end. Stop as soon as it is snug. The length of the axle sets the gauge, 14.4 mm between the backs of the wheels. Check that the wheels run true, then snap the
 wheelset into the truck. To adjust: `wheel_hole`, `axle_bore`, and `hub_out` for the depth of the screw head.
 
 **Printed, glued (`wheels`).** Each wheel has a recess in its back, and each axle is a solid 3.6 mm rod. Put a drop of glue in a recess, push the axle in until it stops, and do the other
 wheel. The bottoms of the recesses set the gauge. Check it, and see that the wheels run true before the glue sets. If the recess is too tight or loose, change `axle_fit`.
 
-**Bought.** Get 4 metal HO **36 in** wheelsets per car, RP-25 code 110. Measure the shaft between the wheels first: few makers publish it. `truck_metal` is for 3/32 in; `wheels_metal` has
-two sleeves for that and two for 2.0 mm. For any other shaft: `openscad -o truck_metal.stl -D 'part="truck_metal"' -D 'metal_d=2.2' amfleet.scad`. Pointed axle ends clear the brackets on
-the chassis on the computer. No bought wheelset has been tried.
+**Bought.** Get 4 metal HO **36-inch** wheelsets per car, RP-25 code 110. Measure the shaft between the wheels first: few makers publish it. `truck_metal` is for 3/32 in; `wheels_metal` has
+two sleeves for that and two for 2.0 mm. For any other shaft: `openscad -o truck_metal.stl -D 'part="truck_metal"' -D 'metal_d=2.2' amfleet.scad`. In the software checks, pointed axle ends clear
+the brackets on the chassis. No bought wheelset has been tried.
 
-The trucks turn 12 degrees each way without touching anything. A 24 in curve needs about 10.
+The trucks turn 12 degrees each way without touching anything. A 24-inch curve needs about 10.
 
 ## Decals and paint
 ![Every scheme: Amfleet I at the left, Amfleet II at the right](docs/liveries.jpg)
@@ -174,8 +175,8 @@ One PDF per scheme, everything for one car with spares, at full size. Print at 1
 | 4 | paper | paint colors, printing, order of work, and what each scheme is copied from |
 
 For another car: `python3 decals/decals.py short 4 21185` (short or long, phase 1 to 7, number). It needs pycairo. Home printers cannot print white, hence the two films.
-The best documented are Phase VI on the Amfleet II and Phase VII. The weakest are the arrow of Phase I, the NortheastDirect lettering and the middle of the Phase V band: page 4 of each says why.
-Coaches only: business class, cafe and lounge cars had other colors or words.
+The best documented are Phase VI on the Amfleet II and Phase VII. The weakest are the arrow of Phase I, the NortheastDirect lettering, and the middle of the Phase V band: page 4 of each says why.
+Coaches only: business class, cafe, and lounge cars had other colors or words.
 
 ## Rebuilding
 
@@ -183,33 +184,33 @@ Coaches only: business class, cafe and lounge cars had other colors or words.
     python3 tools/build.py shell_short      # one part
     python3 tools/build.py --checks         # only the fit checks
 
-It needs openscad, numpy and scipy. It checks:
+It needs OpenSCAD, NumPy, and SciPy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives
   a second opinion if it is installed. Parts must fit the bed, and the assembled cars must have the published size.
-- **Fit, for both cars and both interiors:** shell, chassis and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed (glued, and
+- **Fit, for both cars and both interiors:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed (glued, and
   screwed with the heads in place) and bought wheels. Axles turn freely in the trucks and fit the recesses in the wheels. Screws with 5 mm heads reach their seats.
 - **Interior halves:** together they are exactly the whole tray.
 - **Controls:** eight cases that must collide, to show that the checks can fail.
 
-`python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals. It needs Blender, OpenSCAD and pycairo, and for the family photo also the
+`python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals. It needs Blender, OpenSCAD, and pycairo, and for the family photo also the
 [M3](https://github.com/jsoltren/lirr_mnr_m3) and [R46](https://github.com/jsoltren/nyc_subway_r46) projects in `../lirr_m3` and `../r46`, or the folders `$M3` and `$R46`.
-It takes about 5 minutes and renders on the CPU unless you add `--gpu`; `--draft` takes about 1.
+It takes about 5 minutes and renders on the CPU unless you add `--gpu`; `--draft` takes about 1 minute.
 
 ## Accuracy
 See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
-- Length, width, height, floor, truck centers, wheelbase, wheels and window sizes are published figures.
-- Window and door positions, the shape of the body, the smooth band, roof intakes and underfloor equipment were measured in photos of 82611 and 25003, with a camera fit that is off by
-  about 2 pixels on average. That is an inch or two on the car, half a millimetre here.
+- Length, width, height, floor, truck centers, wheelbase, wheels, and window sizes are published figures.
+- Window and door positions, the shape of the body, the smooth band, roof intakes, and underfloor equipment were measured in photos of 82611 and 25003, with a camera fit that is off by
+  about 2 pixels on average. That is an inch or two on the car, half a millimeter here.
 - **Which end the restrooms are at** is inferred, from the wheelchair signs and a blank stretch of wall.
 - **Trucks** follow the exploded view and tables of the Pioneer III in DOT/FRA/ORD-96/01 ([included here](docs/DOT-FRA-ORD-96-01-Design%20Data%20on%20Suspension%20Systems%20of%20Selected%20Rail%20Passenger%20Cars.pdf), 7 MB; section A1.1, PDF pages 81 to 93). The bolster with its springs and anchor
   rods is part of the chassis, because on the real car too it stays square to the body while the frame turns under it.
 - Corrugations are fewer and coarser than the real ones, most of all on the roof, so that a 0.4 mm nozzle can print them.
 - Seats are solid underneath. Luggage racks rise at 45 degrees, to print without supports.
-- Left out: tread brakes, hoses and cables at the ends, grab irons, coupler details.
+- Left out: tread brakes, hoses and cables at the ends, grab irons, and coupler details.
 
 ## License
-- **Models and documents** (`stl/`, `docs/`, the PDFs, README and RESEARCH): CC BY 4.0, see `LICENSE`.
+- **Models and documents** (`stl/`, `docs/`, the PDFs, README, and RESEARCH): CC BY 4.0, see `LICENSE`.
 - **Exception:** the report DOT/FRA/ORD-96/01 in `docs/` is a publication of the US Department of Transportation, released to the public. It is not ours to license.
 - **Code** (`amfleet.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
-- **Not covered:** Amtrak's name, logos and service names are trademarks of the National Railroad Passenger Corporation. The decals are for your own models. This project is not connected
+- **Not covered:** Amtrak's name, logos, and service names are trademarks of the National Railroad Passenger Corporation. The decals are for your own models. This project is not connected
   with or endorsed by Amtrak.

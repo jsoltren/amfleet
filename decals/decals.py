@@ -67,7 +67,7 @@ class Pen:
     def circle(s, x, z, r, n=72): s.poly([(x + r*math.cos(2*math.pi*k/n), z + r*math.sin(2*math.pi*k/n)) for k in range(n)])
     def line(s, pts, col=INK, w=.5): s.poly(pts, False); s.stroke(col, w)
     def text(s, x, z, h, txt, col, font="Nimbus Sans", bold=True, align=.5, width=None, slant=0, squeeze=1, edge=None):
-        """Outlined text with capitals h inches tall, z at their middle. width: squeeze or stretch to that. edge: (color, thickness) round it."""
+        """Outlined text with capitals h inches tall, z at their middle. width: squeeze or stretch to that. edge: (color, thickness) around it."""
         c = s.c; c.save(); a, b = s.f(x, z); c.translate(a, -b)
         c.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
         c.set_font_size(h / .72); e = c.text_extents(txt); c.transform(cairo.Matrix(1, 0, -slant, 1, 0, 0))
@@ -384,7 +384,7 @@ SOURCES = {
         "The NortheastDirect lettering is drawn by eye."],
     5: ["82009 in 2000 and 82513 in 2002 (trainweb.org). Only Amfleet Is wore it. Business class cars had a darker blue; this is the coach.",
         "The shape at each end is from the photos. The one in the middle is a guess."],
-    6: ["25067 in 2025, 25043, 25085 and 25100. The pieces and lettering of 25067 were measured in the photo, to about 2 in.",
+    6: ["25067 in 2025, 25043, 25085, and 25100. The pieces and lettering of 25067 were measured in the photo, to about 2 in.",
         "For the Amfleet I, a photo of a model of 82500 shows what goes where: no photo of a real one was measured."],
     7: ["82611 (Amfleet I) and 25003 (Amfleet II), both measured in photos of 2025, to about 2 in. One side of each: the other is taken to match.",
         "Business class cars have light blue ends instead of green. The words Amfleet I on the sill stripe are left out: too small to print."]}
@@ -394,20 +394,20 @@ def paint_page(c, car, phase, num, name):
     y = 14; say(c, 12, y, f"4  PAINT AND ORDER OF WORK    {name}, {YEARS[phase]}", 9, True, INK); y += 9
     say(c, 12, y, "Paint before the decals", 8, True, INK); y += 5
     for col, what, note in [(SILVER, "Whole shell, and the step wells on the chassis", "stainless steel: fine silver, with a gloss coat for the decals"), ((.55, .55, .54), "End walls", "gray, a little darker than the sides; marker lights red"),
-                            ((.13, .13, .14), "Diaphragm frame, window frames", "black rubber; the frames round the side windows can stay bare metal"), ((.25, .26, .27), "Chassis and trucks", "dark gray; tread of the wheels steel"),
-                            ((.27, .31, .42), "Seats", "dark blue or gray leather now; brown, orange and red cloth when new. Carpet dark blue" if phase > 3 else "brown, orange and red cloth when new; walls beige")]:
+                            ((.13, .13, .14), "Diaphragm frame, window frames", "black rubber; the frames around the side windows can stay bare metal"), ((.25, .26, .27), "Chassis and trucks", "dark gray; tread of the wheels steel"),
+                            ((.27, .31, .42), "Seats", "dark blue or gray leather now; brown, orange, and red cloth when new. Carpet dark blue" if phase > 3 else "brown, orange, and red cloth when new; walls beige")]:
         c.set_source_rgb(*col); c.rectangle(12*MM, (y-3)*MM, 5*MM, 4*MM); c.fill_preserve(); c.set_source_rgb(.2, .2, .2); c.set_line_width(.4); c.stroke()
         say(c, 20, y, what, 7.5, True, INK); say(c, 105, y, note, 7); y += 6
     def block(title, lines):
         nonlocal y; y += 3; say(c, 12, y, title, 8, True, INK); y += 5
         for l in lines: say(c, 12, y, l, 7, col=INK); y += 4.4
     block("Printing", ["Print page 1 on clear and page 2 on white waterslide film, at 100% (\"actual size\"). The ruler on each page must measure 100 mm.", "Try both on plain paper first and hold the pieces against the shell.",
-                       "Inkjet: two or three coats of clear acrylic over the dry print, or the ink runs in the water. Laser: one light coat helps.", "Printers cannot print white: the white here is the film."])
-    block("Putting them on", ["1. Cut out the band pieces just inside the gray lines, then the windows, with a new blade. The band fits between the two raised mouldings.",
-                              "2. A to D: start at the door. The two halves of a side overlap by half a millimetre between two windows.",
+                       "Inkjet: two or three coats of clear acrylic over the dry print, or the ink will run in the water. Laser: one light coat helps.", "Printers cannot print white: the white here is the film."])
+    block("Putting them on", ["1. Cut out the band pieces just inside the gray lines, then the windows, with a new blade. The band fits between the two raised moldings.",
+                              "2. A to D: start at the door. The two halves of a side overlap by half a millimeter between two windows.",
                               "3. Setting solution makes the film lie down over the raised window frames. Slit it at the corners if it does not settle.",
                               *(["4. E on the narrow posts between the doors and the end of the car."] if phase >= 3 else []),
-                              *(["5. F below the last rib, just above the edge of the sill. Trim to length; the left-over ends are for the door posts."] if phase >= 5 else []),
+                              *(["5. F below the last rib, just above the edge of the sill. Trim to length; the leftover ends are for the door posts."] if phase >= 5 else []),
                               "N on the raised number boards. On the real car the digits are cast. Finish with satin clear."])
     block("What is copied from what", SOURCES[phase] + ["Amtrak's name and logos are trademarks of the National Railroad Passenger Corporation. These are for your own models."])
     c.show_page()
