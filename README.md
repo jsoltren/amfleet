@@ -91,7 +91,7 @@ The front is the restroom end: the end with a group of **four** windows. The oth
 1. **Wheels.** Screw or glue the printed wheelsets together, or choose bought ones: see "Wheels".
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the bearings and turns there.
 3. Glue the two halves of the interior onto the chassis, front half at the front. On the Amfleet II that is the end of the chassis with the step wells.
-   On the Amfleet I both ends have them: go by `docs/chassis_labels.pdf`, or hold the chassis up to the drawing. Trim the brim off the cut edges first. Keep glue out of the screw holes.
+   On the Amfleet I both ends have them: there the two small boxes with three sockets each are toward the rear. See `docs/chassis_labels.pdf`. Trim the brim off the cut edges first. Keep glue out of the screw holes.
 4. Lower the shell over both. Screw it on from below through the four holes near the ends, M2 x 6.
 5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
    Do not use longer screws: they hit the end of the hole, or come up through the floor.
@@ -193,7 +193,7 @@ It needs openscad, numpy and scipy. It checks:
 
 `python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals. It needs Blender, OpenSCAD and pycairo, and for the family photo also the
 [M3](https://github.com/jsoltren/lirr_mnr_m3) and [R46](https://github.com/jsoltren/nyc_subway_r46) projects in `../lirr_m3` and `../r46`, or the folders `$M3` and `$R46`.
-It renders on the CPU unless you add `--gpu`. `--draft` is much quicker.
+It takes about 5 minutes and renders on the CPU unless you add `--gpu`; `--draft` takes about 1.
 
 ## Accuracy
 See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
