@@ -385,8 +385,8 @@ SOURCES = {
     5: ["82009 in 2000 and 82513 in 2002 (trainweb.org). Only Amfleet Is wore it. Business class cars had a darker blue; this is the coach.",
         "The shape at each end is from the photos. The one in the middle is a guess."],
     6: ["25067 in 2025, 25043, 25085 and 25100. The pieces and lettering of 25067 were measured in the photo, to about 2 in.",
-        "For the Amfleet I, a photo of a model of 82500 shows what goes where."],
-    7: ["82611 (Amfleet I) and 25003 (Amfleet II), both measured in photos of November 2025, to about 2 in. One side of each: the other is taken to match.",
+        "For the Amfleet I, a photo of a model of 82500 shows what goes where: no photo of a real one was measured."],
+    7: ["82611 (Amfleet I) and 25003 (Amfleet II), both measured in photos of 2025, to about 2 in. One side of each: the other is taken to match.",
         "Business class cars have light blue ends instead of green. The words Amfleet I on the sill stripe are left out: too small to print."]}
 
 

@@ -4,7 +4,8 @@
     python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
 Pictures: train, end, liveries, exploded, interior, cutaway, truck, family (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
-family also needs the LIRR M3 project, https://github.com/jsoltren/lirr_mnr_m3, in ../lirr_m3 or in the folder $M3.
+family also needs two other projects: the LIRR M3, https://github.com/jsoltren/lirr_mnr_m3, in ../lirr_m3 or in the folder $M3, and
+the NYC Subway R46, https://github.com/jsoltren/nyc_subway_r46, in ../r46 or in the folder $R46.
 --draft: half size and quick, into the folder $DRAFTS or the current one.
 The script runs twice: under Python it draws the paint and decals as textures, then Blender runs it again to render. After the M3's docs/pictures.py.
 """
@@ -12,6 +13,7 @@ import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 PICTURES = ("train", "end", "liveries", "exploded", "interior", "cutaway", "truck", "family")
 M3 = os.path.abspath(os.environ.get("M3", os.path.join(ROOT, "..", "lirr_m3")))
+R46 = os.path.abspath(os.environ.get("R46", os.path.join(ROOT, "..", "r46")))
 K = 9                                            # texture pixels per prototype inch
 SCALE, L, DIA = 87.1, 992, 10
 def s(v): return v * 25.4 / SCALE
@@ -41,17 +43,20 @@ def prepare(tmp, family):
     hole = "translate([22,-30,s(80)]) cube([213,29,60]);"                        # for the look inside: the near wall is taken away over most of its length
     jobs += [scad(tmp, "glass_cut", src, f"difference() {{ {glass} {hole} }}"),
              scad(tmp, "shell_cut", src, f"translate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}")]
-    if family:                                    # the M3's own script draws its decals; it runs apart from this one because both projects have a decals.py
-        t = os.path.join(tmp, "m3"); os.mkdir(t)
-        jobs.append(subprocess.Popen([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import pictures; pictures.prepare(sys.argv[2])", os.path.join(M3, "docs"), t]))
-    if any([j.wait() for j in jobs]): sys.exit("OpenSCAD or the M3's script failed")
+    if family:                                    # the other projects' own scripts draw their decals; they run apart from this one because each has a decals.py
+        for name, home, args in (("m3", M3, "sys.argv[2]"), ("r46", R46, "sys.argv[2], []")):
+            f = os.path.join(tmp, name); os.mkdir(f)
+            jobs.append(subprocess.Popen([sys.executable, "-B", "-c", f"import sys; sys.path.insert(0, sys.argv[1]); import pictures; pictures.prepare({args})", os.path.join(home, "docs"), f]))
+        f = os.path.join(tmp, "r46", "truck.scad"); open(f, "w").write(f'include <{R46}/r46.scad>\npart="none";\ntruck();\n')      # the right way up
+        jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
+    if any([j.wait() for j in jobs]): sys.exit("OpenSCAD or one of the other projects' scripts failed")
 
 def main():
     a = sys.argv[1:]; names = [x for x in a if not x.startswith("--")] or list(PICTURES)
     if set(names) - set(PICTURES) or {x for x in a if x.startswith("--")} - {"--draft", "--gpu"}: sys.exit(__doc__)
-    if "family" in names and not os.path.exists(os.path.join(M3, "docs", "pictures.py")):
-        if len(names) < len(PICTURES): sys.exit("family needs the M3 project in ../lirr_m3, or its folder in $M3")
-        names.remove("family"); print("Leaving out family: no M3 project in ../lirr_m3 or $M3")
+    if "family" in names and not all(os.path.exists(os.path.join(x, "docs", "pictures.py")) for x in (M3, R46)):
+        if len(names) < len(PICTURES): sys.exit("family needs the M3 and R46 projects in ../lirr_m3 and ../r46, or their folders in $M3 and $R46")
+        names.remove("family"); print("Leaving out family: it needs the M3 and R46 projects, see --help")
     with tempfile.TemporaryDirectory() as tmp:
         prepare(tmp, "family" in names)
         # the pictures do not depend on each other: a few at a time, sharing three quarters of the processors
@@ -161,6 +166,26 @@ def render(tmp, draft, cpu, names):
             part(os.path.join(STLM, "truck.stl"), DARK, lambda v: v*(1, -1, -1) + (s(q), 0, 9.6), **where)
             for k in (-1, 1): part(os.path.join(t, "wheelset.stl"), STEEL, lambda v: v + (s(q + k*51), 0, 4.8), **where)
 
+    def subway(car, num, x0, y0):
+        """An R46 car, after shell(), under(), trucks() and inside() in the R46's docs/pictures.py."""
+        LS, T46, S46 = 896.5, os.path.join(tmp, "r46"), os.path.join(R46, "stl"); at = (x0, y0, 0); ORANGE = material("orange tray", (.78, .30, .06), .5)
+        def turn(v): r = math.sqrt(.5); return np.stack([r*(v[:, 0]+v[:, 1]) + s(LS)/2, r*(v[:, 1]-v[:, 0]), v[:, 2]], 1)
+        o, v = load(os.path.join(S46, car + "_shell.stl")); v = turn(v); v[:, 2] += s(34); p, n, m = faces(o, v); me = o.data; me.materials.clear()
+        silver = (.40, .41, .43)
+        for k in (-1, 1): me.materials.append(painted(f"r46 {num}{k}", silver, f"r46/side{num}{k:+d}", .25, .42))
+        if car == "A": me.materials.append(painted("r46 front", silver, "r46/front", .25, .42))
+        far = m[:, 1] > 0; index = far.astype(np.int32); z = (p[..., 2]-30)/105
+        uv = np.stack([np.where(far[:, None], LS-p[..., 0], p[..., 0])/LS, z], 2)
+        uv[~((n[:, 1]*m[:, 1] > 0) & (np.abs(m[:, 1]) > 52) & (np.abs(m[:, 1]) < 58.75) & (np.abs(n[:, 1]) > .8))] = -5
+        if car == "A":
+            face = (n[:, 0] < -.3) & (m[:, 0] < 40) & (m[:, 0] > 9.75 + m[:, 1]**2/276) & (np.abs(n[:, 2]) < .6)
+            index[face] = 2; uv[face] = np.stack([(70-p[..., 1])/140, z], 2)[face]
+        me.polygons.foreach_set("material_index", index); me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, at)
+        part(os.path.join(S46, "chassis.stl"), GREY, lambda v: turn(v)*(1, -1, -1) + (0, 0, s(46)), at=at)
+        part(os.path.join(S46, car + "_interior.stl"), ORANGE, lambda v: turn(v) + (0, 0, s(46)), at=at); part(os.path.join(T46, f"corners_{car}.stl"), ORANGE, at=at)
+        for t, way in (((LS-648)/2, 1), ((LS+648)/2, -1)):
+            part(os.path.join(T46, "truck.stl"), DARK, lambda v: v*(way, way, 1) + (s(t), 0, 0), at=at)
+            for k in (-1, 1): part(os.path.join(T46, "wheelset.stl"), STEEL, lambda v: v + (s(t + k*41), 0, 4.8), at=at)
     def box(mat, a, b):
         bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object
         o.scale = [U*(q-p) for p, q in zip(a, b)]; o.location = [U*(p+q)/2 for p, q in zip(a, b)]; o.data.materials.append(mat)
@@ -217,11 +242,12 @@ def render(tmp, draft, cpu, names):
             truck(at=(-6, 4, 0)); floor(-.72)
             for f, mat in (("rod", DARK), ("disks", STEEL), ("screws", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(31, 0, 5.25))
             shoot(name, (-66, -104, 66), (7, 0, 3), 66, 1400, 900)
-        elif name == "family":                   # with a pair of LIRR M3s on the next track, all as in about 2001
+        elif name == "family":                   # all three projects: the Amfleet, a pair of LIRR M3s and an R46, as in about 2001
             car("short", 5, at=(-10, -26, 0)); car("short", 4, at=(NEXT-10, -26, 0))
-            commuter(9821, at=(-52, 26, 0)); commuter(9822, at=(-52 + 2*s(1002 + 8.7) + 1, 26, 0), turned=True)
-            for y in (-26, 26): track(-300, 800, y)
-            floor(-4); shoot(name, (-222, -185, 82), (38, 0, 13), 54, 2000, 1000)
+            commuter(9821, at=(-48, 26, 0)); commuter(9822, at=(-48 + 2*s(1002 + 8.7) + 1, 26, 0), turned=True)
+            subway("A", 6194, -68, 78); subway("B", 6195, s(896.5) - 65, 78)
+            for y in (-26, 26, 78): track(-400, 800, y)
+            floor(-4); shoot(name, (-318, -138, 110), (6, 12, 12), 52, 2000, 1000)
 
 if __name__ == "__main__":
     if "bpy" in sys.modules or "--" in sys.argv:
