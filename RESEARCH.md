@@ -3,7 +3,7 @@
 Findings behind `amfleet.scad`, 2026-12-31. Heights are above top of rail (ATR); lengths are from the end wall at the restroom end: the end with the group of four windows on the coaches, and of three on the cafe car.
 Left and right are as you face that end. HO conversion: mm = inches x 25.4 / 87.1. Numbers in [brackets] are in the list of sources at the end.
 
-Confidence: **W** published figure, **D** the DOT report on trucks [5], **M** measured from photos, **G** guess or simplification.
+Confidence: **W** published figure, **D** the DOT report on trucks [5], **M** measured from photos, **G** guess or simplification, **S** simplified for printing.
 
 ## Main dimensions
 No dimensioned drawing of an Amfleet was found. There are floor plans without dimensions, [30].
@@ -91,7 +91,9 @@ places on the Amfleet I and within 3" on the Amfleet II. The booklet [6] says th
 | Baggage racks, closets at the rear | | II: plan [30]; I: G |
 | Seats | 18.5" wide, solid underneath | G, by eye from [P15] to [P19] |
 | Overhead racks | 11" deep, 45 degrees | simplified to print without supports |
-| Ceiling | flat panel in the middle, coved sides, lights along it | by eye from [P15] to [P19] |
+| Ceiling, the real one | flat panel in the middle, 60" wide at 134.5"; coved sides down to the racks; two light strips along the car, 25-28.5" from the center line | by eye from [P15] to [P19] |
+| Ceiling over the vestibules | flat, at 129", 45.5" from each end | G |
+| Ceiling of the model | simplified, see "One plate per car" | S |
 
 - **Dressing room:** the Amfleet II had one in 1990 [6]. The plan has none: the larger restroom seems to have taken its place.
 - An FRA crash test report [22] is described in a search result as using Amfleet dimensions with rows 52" apart. The report itself could not be opened.
@@ -153,8 +155,50 @@ Dates: [3], which cites Amtrak's own guide of 2019 [11]. The names Phase IVb and
 | Screws | M2 x 6, 5 mm head |
 
 - Checked in software: closed meshes; no contact between shell, chassis, interior, and trucks, on the way in and at 12 degrees of swing either way; eight controls that must collide do.
-- Supports, times, and weights come from slicing in Bambu Studio 2.9.2, with a map of where the supports land.
+- Supports, times, and weights come from slicing in Bambu Studio 2.9.2.
 - **Not checked:** a real print of anything, the grip of the axle clips, bought wheelsets, coupler height, and coupled cars on curves.
+
+## One plate per car
+`plates/Amfleet_plates.3mf`, written by `plates/make_plates.py`, after the M3's. Checked by slicing all three plates with Bambu Studio 2.9.2 from the command line, without warnings, and measuring the G-code.
+Not checked: opening the project in the program's window, and a print of it.
+
+**The ceiling** was simplified as on the M3, so that a single line of supports is enough. Both heights stay. What changed:
+- One flat middle, 72" wide in the car and 86" over the vestibules, and sides that slope up to it at 30 degrees. Nothing hangs lower than what is beside it. The first version had the 60" panel hanging 2" below its coves, so it started in midair.
+- The middle is as wide as it is to leave the luggage racks open, and over the vestibules so that the slope ends above the door windows of the Amfleet II.
+- Joints between panels are lines 0.5 mm wide and two layers deep, right across the flat middle, the way the bridges run. Anything along the car would cut the bridges, so the light strips are left to paint.
+
+The Amfleet I coach's plate, all with the 0.12 mm profile:
+
+| Ceiling | Supports | Longest bridge, car and ends | Time | Plastic |
+|---|---|---|---|---|
+| the first one | tree (auto) | | 11.0 h | 146 g |
+| the first one | tree (auto), critical regions only | | 10.6 | 143 |
+| simplified | tree (auto) | | 10.5 | 144 |
+| **simplified** | **tree (manual), 6 mm line** | **7.4 and 9.5 mm** | **9.0** | **133** |
+| simplified | tree (manual), 3 mm line | 9 and 11 mm | 8.7 | 131 |
+| simplified | none | 21 and 25 mm | 7.8 | 124 |
+
+- Bridges are the longest stretch of a line in the first layer of the ceiling with nothing under it, leaving out single lines beside the steps. With the 6 mm line there is one of those, 13.6 mm, at the front step.
+- The line of supports stops 0.8 mm short of the steps. With the M3's 1.2 mm, two more lines beside them bridged 12 and 16 mm.
+- **The type must be "tree (manual)."** With "tree (auto)" the slicer supports far more than it has to, as on the M3.
+- A second opinion, `tools/check_gcode.py` of the [M3](https://github.com/jsoltren/lirr_mnr_m3), finds six lines over 10 mm in the ceiling, up to 11.6 mm. It also lists lines up to 17.2 mm that lean out along the walls, under the
+  ledges and over the windows. The M3's own plate has longer ones of both kinds.
+- The reasons for this shape of ceiling and for these supports are in the M3's RESEARCH.md, "Lessons for the next car."
+- The step wells of the chassis stick out 1.5 mm from its floor, so they are marked for supports too: about 0.4 g. The shell has about 9 g.
+- New interiors fit the old shells, but the old interiors do not fit the new shells: checked for all three cars.
+
+**Layout.** The Amfleet's shell and chassis have square ends, where the M3's are rounded, so they need more room. The best that the two can do side by side:
+
+| Kept at the edge of the bed | Angle | Between shell and chassis | The same, first layer |
+|---|---|---|---|
+| 0.5 mm | 36.8 | 8.0 mm | 10.6 mm |
+| **0.75** | **36.9** | **7.0** | **9.6**, room for two 4.5 mm brims |
+| 1 | 37.2 | 5.7 | 8.4 |
+| 1.5, as on the M3 | 37.5 | 3.7 | 6.4 |
+
+- The 0.75 mm is higher up, where the body and the step wells bulge. On the bed itself both stay 1.5 mm or more from the edge, like the M3.
+- The X1C cannot print the front left 18 x 28 mm, and draws purge and calibration lines along the front. Everything but the chassis stays clear of them; the chassis lies on its floor, which the interior covers.
+- The marks for supports are worked out from the numbers in `amfleet.scad`, so they follow if the ceiling is changed.
 
 ## Open questions, most useful first
 1. A floor plan of the Amfleet I coach with 84 seats, as built.

@@ -204,25 +204,22 @@ module mounts() {
 }
 module screw_holes() both_ends() for (k=[-1,1]) translate([s(door_x),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
 
-// Ceiling, from photos of both types (RESEARCH.md): a flat panel down the middle between two light strips, then coves that curve down to the
-// luggage racks. Lower and flat over the vestibules. Solid from here up to the roof. The panel starts in midair: print the shell with
-// supports down the middle.
-z_pan  = 134.5;  y_pan = 30;         // underside and half width of the panel          [M]
-z_cov  = 136.5;                      // where the coves meet the edge of the panel
-y_wal  = 52.5;  r_cov = 17;          // where the coves end, just inside the shell wall, and how high they are   [M]
-z_vest = 129;  x_vest = 45.5;        // lower ceiling at the ends of the car
-cove_h = concat([[y_pan,z_pan]], [for (a=[90:-6:0]) [y_pan+.5+(y_wal-y_pan-.5)*cos(a), z_cov-r_cov+r_cov*sin(a)]]);
-module above_2d(up=0) translate([0,up]) scale(s(1))
-  polygon(concat([[70,170],[-70,170]], [[-70,z_cov-r_cov]], [for (i=[0:len(cove_h)-1]) let(p=cove_h[len(cove_h)-1-i]) [-p[0],p[1]]], cove_h, [[70,z_cov-r_cov]]));
-module above(up=0) along([x_vest-.5,Lb-x_vest+.5]) above_2d(up);
-module above_flat(up=0) both_ends() inch([-20,x_vest], [-80,80], [z_vest+up/s(1),170]);
-module groove(x, y, z, d=.36) translate([s(x[0]),s(y[0]),s(z)-1]) cube([s(x[1]-x[0]),s(y[1]-y[0]),1+d]);
+// Ceiling, from photos of both types (RESEARCH.md), simplified as on the M3 to print with a single line of supports down the middle: flat in the
+// middle, sides that rise 30 degrees from the walls, and nothing that hangs lower than what is beside it. Lower over the vestibules. Solid from here
+// up to the roof. plates/make_plates.py reads the numbers down to rise, to place the supports.
+z_pan  = 134.5;  y_pan  = 36;        // the high ceiling: height, and half width of the flat middle, which leaves the luggage racks open    [M][S]
+z_vest = 129;    y_vest = 43;        // the lower one at the ends: the sides end just above the door windows of the Amfleet II            [S]
+x_vest = 45.5;                       // how far it goes from each end
+rise   = 30;                         // slope of the sides, degrees: each layer carries half of the next
+module above_2d(z, y, up=0) translate([0,up]) scale(s(1)) let(w=70, zw=z-(w-y)*tan(rise)) polygon([[w,170],[-w,170],[-w,zw],[-y,z],[y,z],[w,zw]]);
+module above(up=0) along([x_vest-.5,Lb-x_vest+.5]) above_2d(z_pan, y_pan, up);
+module above_low(up=0) both_ends() along([-20,x_vest]) above_2d(z_vest, y_vest, up);
+// Joints between the panels, and the light at the doors, are only drawn: fine lines across the flat middle, the way the bridges run, from one side to
+// the other so that no bridge ends in midair. The real light strips run along the car. They would cut the bridges, so they are left to paint.
+module drawn(x, y, z) translate([s(x)-.25,-s(y+1.5),s(z)-1]) cube([.5,2*s(y+1.5),1+.24]);         // two layers deep
 module lights() {
-  for (k=[-1,1]) side(k) groove([x_vest+3,Lb-x_vest-3], [25,28.5], z_pan);                           // light strips
-  for (k=[-1,1]) side(k) groove([x_vest+3,Lb-x_vest-3], [7.5,9], z_pan, .24);                        // joints of the middle strip
-  for (i=[0:21]) groove([68+40*i,69.6+40*i], [-25,25], z_pan, .24);                                  // and between panels
-  for (i=[0:10]) groove([84+80*i,92+80*i], [-3,3], z_pan);                                           // lamps and grilles in it
-  both_ends() groove([18,30], [-12,12], z_vest);
+  for (i=[0:21]) drawn(68.8+40*i, y_pan, z_pan);
+  both_ends() for (x=[18,30]) drawn(x, y_vest, z_vest);
 }
 // Luggage rack in section (out, up). The real ones are about 20 in deep and nearly flat; these reach 11 in out and rise 45 degrees, so that they
 // print without supports
@@ -236,7 +233,7 @@ module racks() for (k=[-1,1]) side(k) {
 }
 module ceiling() intersection() {
   along_mm([x_in-.2,s(Lb)-x_in+.2]) sec(-wall+.2, zf);
-  union() { difference() { union() { above(); above_flat(); } lights(); } racks(); }
+  union() { difference() { union() { above(); above_low(); } lights(); } racks(); }
 }
 module shell() difference() {
   union() {
@@ -452,7 +449,7 @@ module bench(x, k, skip=0, n=2) at_floor(x) side(k) translate([0,yw,0]) rotate([
 // Top of anything that reaches the ceiling: it follows the shell's ceiling, .4 mm below it, and leaves the way up free for the luggage racks
 module under_ceiling() difference() {
   along_mm([x_in+.35,s(Lb)-x_in-.35]) sec(-wall-.35, zf);
-  above(-.4);  above_flat(-.4);
+  above(-.4);  above_low(-.4);
   for (x=rack_x, k=[-1,1]) side(k) along([x[0]-1.2,x[1]+1.2]) hull() { offset(delta=.35) rack_2d(); translate([0,20]) offset(delta=.35) rack_2d(); }
 }
 module cross_wall(x, y0) for (k=[-1,1]) at_floor(x) side(k) {

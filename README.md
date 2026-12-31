@@ -57,6 +57,32 @@ The pictures are computer renderings of the STLs, painted, with the decals on an
 ## Printing
 **Print everything with the 0.4 mm nozzle.** The 0.12 and 0.16 mm in the table are layer heights, from Bambu Studio's profiles for that nozzle.
 
+### The quick way: one plate per car
+`plates/Amfleet_plates.3mf` is a Bambu Studio project with everything placed and set up, one plate for each car: the shell, the chassis, both parts of the interior, two `truck`, and two sets of `wheels_hollow`.
+You add screws, couplers, and glazing.
+
+| Plate | Time | Plastic |
+|---|---|---|
+| 1, Amfleet I coach | 9.0 h | 133 g |
+| 2, Amfleet I cafe car | 8.8 h | 141 g |
+| 3, Amfleet II coach | 8.8 h | 132 g |
+
+![First layer of the cafe car's plate, from the sliced file](docs/plate.png)
+
+1. Open it with Bambu Studio 2.9.2 or later, as a project, not "import geometry only." Do not use auto-arrange or auto-orient: the long parts only just fit, at 37 degrees.
+2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 °C, for a Garolite (G10) plate; let it warm up for 10 minutes. For another plate, choose it from the list,
+   and for smooth PEI itself put the bed back to 55 °C.
+3. Slice, look at the preview, and print.
+
+- **These files slice without warnings but have not been printed yet.** One failed part can spoil the whole plate, so print a truck and a set of wheels by themselves first.
+- **Brims are cut off at the edge of the bed** at the ends of the shell and the chassis. That is fine.
+- **The chassis lies over the printer's purge lines** at the front right. That is fine too: it is the top of the floor, which the interior covers.
+- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shell; outer brims for the chassis, interior, and axles, outer and inner for the shell.
+- **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under its four screw blocks and under the step wells of the chassis. The type is "tree (manual)," which supports only what
+  is marked. The marks are the part "where to support" inside the shell and the chassis, a support enforcer. Do not change the type to "tree (auto)": it adds supports to most of the shell, for about 1.4 h and 10 g more.
+- `python3 plates/make_plates.py` rebuilds the project from the STLs. It needs NumPy, and stops if parts come too close to each other or to the edge.
+
+### Part by part
 Times and weights are estimates from slicing these files in Bambu Studio 2.9.2 for the X1C, Bambu PLA Basic, textured plate.
 Print every part the way its STL lies. The long ones lie diagonally on purpose: do not let auto-arrange turn them.
 
@@ -67,7 +93,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile (0.4 mm nozzle) | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell_...`, each | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
+| `shell_...`, each | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (manual): a line down the middle, see below | 4.8 h | 70 g |
 | `chassis_...`, each | 0.16mm Optimal, 5 mm outer brim | Tree (auto), on build plate only | 1.3 h | 34 g |
 | `interior_short_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.3 h | 14-15 g |
 | `interior_long_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.1-1.4 h | 12-16 g |
@@ -76,13 +102,15 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 | `wheels`, each | 0.12mm Fine, 5 mm outer brim for the two axles | none | 20 min | 1.8 g |
 | `wheels_hollow`, each | 0.12mm Fine, 5 mm outer brim for the two axles | none | 16 min | 1.6 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 14 min | 0.7 g |
-| `assembled_...`, each | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.3-9.7 h | 153-161 g |
+| `assembled_...`, each | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 7.9-8.1 h | 140-147 g |
 
-One car, all printed, is about 12 hours and 155 to 165 g.
+One car, all printed this way, is about 10 hours and 140 to 150 g.
 
-- **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, so it starts in midair. Supports also go under the four
-  screw blocks at the ends. Scrape those flat, because the chassis seats there. The luggage racks need none.
-- **The chassis needs only a few, about 0.1 g,** at its corners, under the ledges of the step wells. Any marks they leave do not show.
+- **The shell needs one line of supports down the middle of its ceiling,** and a little under the four screw blocks at the ends. Scrape those flat, because the chassis seats there. To print a shell by itself, open the
+  project in `plates/`, where the line is set up, and delete everything else from its plate. The rest of the ceiling holds itself up: the sides rise at 30 degrees, and the flat middle bridges 7 to 10 mm to the line.
+  With no supports at all it would bridge 21 to 25 mm. The luggage racks need none.
+- **The chassis needs only a few,** at its corners, under the ledges of the step wells. Any marks they leave do not show.
+- **Shells and interiors from before this change** (the commit "Add build plates") had another ceiling, which needed far more support. The new interiors fit the old shells, but the old interiors do not fit the new shells.
 - If the axles fall out of the trucks, raise `clip_grip` in `amfleet.scad` by 0.04 at a time; if they are hard to push in, lower it. It does not change how freely they turn.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
@@ -213,6 +241,8 @@ See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
   rods is part of the chassis, because on the real car too it stays square to the body while the frame turns under it.
 - Corrugations are fewer and coarser than the real ones, most of all on the roof, so that a 0.4 mm nozzle can print them.
 - Seats are solid underneath. Luggage racks rise at 45 degrees, to print without supports.
+- **The ceiling** is simplified to print with little support: flat in the middle, with straight sloping sides where the real one has coves. The joints between its panels are fine lines. The two light strips along the car are left
+  out; paint them, 7.3 to 8.3 mm from the center line, or more easily along the crease where the slope begins, at 10.5 mm.
 - Left out: tread brakes, hoses and cables at the ends, grab irons, and coupler details.
 
 ## License
