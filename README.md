@@ -329,6 +329,9 @@ See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
   out; paint them, 7.3 to 8.3 mm from the center line, or more easily along the crease where the slope begins, at 10.5 mm.
 - Left out: tread brakes, hoses and cables at the ends, grab irons, and coupler details.
 
+## To do
+- **The other two Metroliners:** the snack bar coach (850 to 869) and the parlor car (880 to 889), each as built and rebuilt. They need their own windows, interiors, and decals; the nose, roof, trucks, and pantograph are done.
+
 ## License
 - **Models and documents** (`stl/`, `docs/`, the PDFs, README, and RESEARCH): CC BY 4.0, see `LICENSE`.
 - **Exception:** the report DOT/FRA/ORD-96/01 in `docs/` is a publication of the US Department of Transportation, released to the public. It is not ours to license.
