@@ -3,7 +3,8 @@
 
     python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, end, cafe, snackbar, liveries, exploded, interior, cutaway, truck, family (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
+Pictures: train, end, cafe, snackbar, liveries, exploded, interior, cutaway, truck, family, and of the Metroliner: metroliner, metroliner_rebuilt, metroliner_noses,
+metroliner_liveries, metroliner_truck, metroliner_interior (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
 family also needs two other projects: the LIRR M3, https://github.com/jsoltren/lirr_mnr_m3, in ../lirr_m3 or in the folder $M3, and
 the NYC Subway R46, https://github.com/jsoltren/nyc_subway_r46, in ../r46 or in the folder $R46.
 --draft: half size and quick, into the folder $DRAFTS or the current one.
@@ -11,7 +12,8 @@ The script runs twice: under Python it draws the paint and decals as textures, t
 """
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "end", "cafe", "snackbar", "liveries", "exploded", "interior", "cutaway", "truck", "family")
+PICTURES = ("train", "end", "cafe", "snackbar", "liveries", "exploded", "interior", "cutaway", "truck", "family",
+            "metroliner", "metroliner_rebuilt", "metroliner_noses", "metroliner_liveries", "metroliner_truck", "metroliner_interior")
 M3 = os.path.abspath(os.environ.get("M3", os.path.join(ROOT, "..", "lirr_m3")))
 R46 = os.path.abspath(os.environ.get("R46", os.path.join(ROOT, "..", "r46")))
 K = 9                                            # texture pixels per prototype inch
@@ -21,10 +23,31 @@ Z0, Z1 = 28, 156                                 # texture window: heights
 LIVERIES = [("short", 1), ("short", 2), ("short", 3), ("short", 4), ("short", 5), ("short", 6), ("short", 7), ("long", 3), ("long", 4), ("long", 6), ("long", 7),
             ("cafe", 3), ("cafe", 4), ("cafe", 5), ("cafe", 6), ("cafe", 7)]
 
+METRO = ("prr", "pc", "arrow", "amtrak1", "amtrak2")                   # sets of decals/metroliner.py; the last is for the rebuilt cars
+NOSE = 951.5                                     # x_shell in metroliner.scad: the painted nose begins here
+
 # ================= Under Python: textures, and the parts that have no STL of their own =================
 def scad(tmp, name, include, what, *more):
     f = os.path.join(tmp, name + ".scad"); open(f, "w").write(f'include <{include}>\npart="none";\n{what}\n')
     return subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", *more, f])
+
+def metro_textures(tmp):
+    """Sides of both cars of every pair, and their noses with the black frames, joints, and lights."""
+    import cairo, metroliner as T
+    from decals import Pen
+    def canvas(w):
+        im = cairo.ImageSurface(cairo.FORMAT_ARGB32, w*K, (Z1-Z0)*K); c = cairo.Context(im); o = cairo.FontOptions(); o.set_hint_style(cairo.HINT_STYLE_NONE); o.set_hint_metrics(cairo.HINT_METRICS_OFF); c.set_font_options(o)
+        c.scale(K, K); c.translate(0, Z1); return im, c
+    for which in METRO:
+        for i, num in enumerate(T.SETS[which][2:]):
+            for k in (-1, 1): im, c = canvas(L); T.art(c, which, num, k); im.write_to_png(os.path.join(tmp, f"metro_{which}{i}{k:+d}.png"))
+            im, c = canvas(140); c.translate(70, 0); T.nose_art(c, which, num); p = Pen(c); black = (.03, .03, .035)
+            for y in (-26, 0, 26): p.bar(y-.7, y+.7, 51, 134, black)
+            p.bar(-26, 26, 133.3, 134.7, black); p.bar(-43, 43, 42, 50.3, black); p.box(0, 144.9, 46, 10.5, (.16, .16, .17), 2.5)
+            for y, w in ((-42.75, 24.5), (-12.75, 15.5)): p.box(y, 100.5, w+3.6, 23.6, black, 5)
+            for y in (-12.5, 0, 12.5): p.circle(y, 145, 2.9); p.fill((1, .97, .82))
+            for y in (-45, 45): p.circle(y, 132, 4.6); p.fill((.6, .6, .6)); p.circle(y, 132, 2.6); p.fill((.55, .02, .02))
+            im.write_to_png(os.path.join(tmp, f"metro_{which}{i}_nose.png"))
 
 def prepare(tmp, family):
     sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(ROOT, "decals"))
@@ -45,6 +68,9 @@ def prepare(tmp, family):
     jobs += [scad(tmp, "glass_cut", src, f"difference() {{ {glass} {hole} }}"),
              scad(tmp, "shell_cut_short", src, f"translate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}"),
              scad(tmp, "shell_cut_cafe", src, f"cafe=true;\ntranslate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}")]
+    metro_textures(tmp); msrc = os.path.join(ROOT, "metroliner.scad")
+    jobs += [scad(tmp, "metro_glass", msrc, "difference() { body(-.9); body(-1.05); translate([-20,-50,0]) cube([400,100,s(80)]); translate([-20,-50,s(126)]) cube([400,100,50]); translate([-20,-50,0]) cube([22,100,99]); }"),
+             scad(tmp, "metro_deck", msrc, "translate([0,0,s(z_pad)]) pan_deck();"), scad(tmp, "metro_frame", msrc, "translate([0,0,s(z_ins)]) pan_frame();")]
     if family:                                    # the other projects' own scripts draw their decals; they run apart from this one because each has a decals.py
         for name, home, args in (("m3", M3, "sys.argv[2]"), ("r46", R46, "sys.argv[2], []")):
             f = os.path.join(tmp, name); os.mkdir(f)
@@ -152,6 +178,37 @@ def render(tmp, draft, cpu, names):
             ix[(m[:, 2] < 54.1) & (n[:, 2] > .9)] = 2; paint(o, [SEAT, WALLS, CARPET, WOOD, BARS, BOOTH], ix); store(o, v, **where)
     def car(car, phase, cut=False, **where): shell(car, phase, cut, **where); under(car, **where); trucks(**where); inside(car, **where)
 
+    # ---- Metroliner ----
+    PALE, BLACK, BLUE = linear((.88, .88, .86)), material("black", (.02, .02, .022), .5), material("pilot blue", linear((.13, .28, .56)), .45)
+    LIGHT, PILOT, ORANGE_SEAT = material("light grey", PALE, .4), material("pilot grey", linear((.55, .60, .66)), .45), material("orange seats", linear((.66, .22, .12)), .6)
+    def metro_kind(which): return "metroliner_rebuilt" if which == "amtrak2" else "metroliner"
+    def metro_shell(which, i, **where):
+        o, v = load(stl("shell_" + metro_kind(which))); v = straight(v); v[:, 2] += s(43); p, n, m = faces(o, v); tag = f"metro_{which}{i}"
+        far = m[:, 1] > 0; z = (p[..., 2]-Z0)/(Z1-Z0); uv = np.stack([np.where(far[:, None], L-p[..., 0], p[..., 0])/L, z], 2)
+        out = (n[:, 1]*m[:, 1] > 0) & (np.abs(n[:, 1]) > .3) & (np.abs(m[:, 1]) > 51) & (m[:, 2] < 122); uv[~out] = -5
+        ahead = m[:, 0] > NOSE; ix = far.astype(int); ix[ahead] += 2; front = ahead & (m[:, 0] > 962) & (n[:, 0] > .45) & (n[:, 0] > np.abs(n[:, 1])); ix[front] = 4
+        uv[front] = np.stack([(p[..., 1]+70)/140, z], 2)[front]
+        ix[(m[:, 0] < 4) & (n[:, 0] < -.3) & (np.abs(m[:, 1]) > 30.2)] = 5; ix[(m[:, 0] < -.3) & (np.abs(m[:, 1]) < 26) & (m[:, 2] < 137.5)] = 6
+        paint(o, [painted(f"{tag}{k}", BARE, f"{tag}{k:+d}", .45) for k in (-1, 1)] + [painted(f"{tag}{k} nose", PALE, f"{tag}{k:+d}", 0) for k in (-1, 1)] + [painted(f"{tag} face", PALE, f"{tag}_nose", 0), ENDS, RUBBER], ix)
+        o.data.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where); part(os.path.join(tmp, "metro_glass.stl"), GLASS, **where)
+        part(os.path.join(tmp, "metro_deck.stl"), DARK, **where); part(os.path.join(tmp, "metro_frame.stl"), GREY, **where)
+    def metro_under(which, **where):
+        o, v = load(stl("chassis_" + metro_kind(which))); v = straight(v)*(1, -1, -1) + (0, 0, s(51.5)); p, n, m = faces(o, v); x, y = m[:, 0], np.abs(m[:, 1])
+        side = (y > 49.4) & (m[:, 2] > 28.8) & (m[:, 2] < 43); ix = np.zeros(len(x), int); ix[side & (x < 73)] = 1; ix[side & (x > 911)] = 2; ix[(x > 971) & (m[:, 2] < 41.5)] = 3
+        lamp = (x > 980.5) & (m[:, 2] > 32) & (m[:, 2] < 40); ix[lamp & (y > 41.5)] = 4; ix[lamp & (y > 34) & (y <= 41.5)] = 5
+        paint(o, [GREY, STAINLESS, LIGHT, BLUE if which == "amtrak2" else PILOT, material("lens", (.85, .82, .7), .2), LAMP], ix); store(o, v, **where)
+    def metro_truck(t=0, **where):
+        part(stl("truck_metroliner"), DARK, lambda v: v*(1, -1, -1) + (s(t), 0, 9.6), **where)
+        for k in (-1, 1): part(os.path.join(tmp, "wheelset.stl"), STEEL, lambda v: v + (s(t + k*51), 0, 5.25), **where)
+    def metro_inside(kind, **where):
+        o, v = load(stl(f"interior_{kind}_front")); half = v[:, 0].max(); bpy.data.objects.remove(o)
+        for name, dx in (("front", 0), ("rear", half)):
+            o, v = load(stl(f"interior_{kind}_{name}")); v = v + (dx, 0, s(51.5)); p, n, m = faces(o, v); x = m[:, 0]
+            ix = np.where((x > 103.5) & (x < 878), 0, 1); ix[(m[:, 2] < 54.1) & (n[:, 2] > .9)] = 2; paint(o, [ORANGE_SEAT, WALLS, CARPET], ix); store(o, v, **where)
+    def metro(which, i, **where):
+        metro_shell(which, i, **where); metro_under(which, **where); metro_inside(metro_kind(which), **where); metro_truck(139, **where); metro_truck(853, **where)
+    def metro_pair(which): metro(which, 0, turned=True); metro(which, 1, at=(s(32) + 1, 0, 0))      # blind end to blind end, 0 between them
+
     def commuter(num, **where):
         """An M3 as in 2001, after shell(), under(), trucks() and inside() in the M3's docs/pictures.py."""
         LM, HS, z0, z1, t = 1002, 95, 30, 160, os.path.join(tmp, "m3"); shape = json.load(open(os.path.join(t, "shape.json")))
@@ -251,6 +308,20 @@ def render(tmp, draft, cpu, names):
             truck(at=(-6, 4, 0)); floor(-.72)
             for f, mat in (("rod", DARK), ("disks", STEEL), ("screws", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(31, 0, 5.25))
             shoot(name, (-66, -104, 66), (7, 0, 3), 66, 1400, 900)
+        elif name in ("metroliner", "metroliner_rebuilt"):
+            metro_pair("prr" if name == "metroliner" else "amtrak2"); track(-480, 520); floor(-4); shoot(name, (-430, -270, 92), (-165, 0, 13), 48, 2000, 860)
+        elif name == "metroliner_noses":         # as built and rebuilt, side by side
+            for w, y in (("pc", 28), ("amtrak2", -28)): metro(w, 1, at=(0, y, 0), turned=True); track(-480, 60, y)
+            floor(-4); shoot(name, (-455, -80, 62), (-262, 1, 19), 68, 1600, 1000)
+        elif name == "metroliner_liveries":      # right sides at the left, left sides at the right
+            for j, w in enumerate(METRO): metro(w, 0, at=(0, 0, -62*j)); metro(w, 1, at=(312 + s(L), 0, -62*j), turned=True)
+            bpy.ops.mesh.primitive_plane_add(size=1500, location=(0, U*330, 0), rotation=(math.pi/2, 0, 0)); bpy.context.object.data.materials.append(material("wall", (.86, .87, .88), .8))
+            shoot(name, (302, -900, -86), (302, 0, -102), 50, 2600, 1330, sun=(-.35, -.62, .9), flat=640)
+        elif name == "metroliner_truck":
+            metro_truck(); floor(-.72); shoot(name, (-46, -88, 44), (0, 0, 5), 66, 1400, 900)
+        elif name == "metroliner_interior":      # from the back: as built, rebuilt
+            for i, kind in enumerate(("metroliner", "metroliner_rebuilt")): metro_inside(kind, at=(0, 27-54*i, 0))
+            floor(s(51.5)-.8); shoot(name, (30, -300, 270), (143, -4, 14), 47, 2000, 900)
         elif name == "family":                   # all three projects: the Amfleet, a pair of LIRR M3s and an R46, as in about 2001
             car("short", 5, at=(-10, -26, 0)); car("short", 4, at=(NEXT-10, -26, 0))
             commuter(9821, at=(-48, 26, 0)); commuter(9822, at=(-48 + 2*s(1002 + 8.7) + 1, 26, 0), turned=True)

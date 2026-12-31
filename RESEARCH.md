@@ -1,6 +1,6 @@
 # Amfleet research notes
 
-Findings behind `amfleet.scad`, 2026-12-31. Heights are above top of rail (ATR); lengths are from the end wall at the restroom end: the end with the group of four windows on the coaches, and of three on the cafe car.
+Findings behind `amfleet.scad` and `metroliner.scad`, 2026-12-31. The Metroliner has [a section of its own](#the-metroliner). Heights are above top of rail (ATR); lengths are from the end wall at the restroom end: the end with the group of four windows on the coaches, and of three on the cafe car.
 Left and right are as you face that end. HO conversion: mm = inches x 25.4 / 87.1. Numbers in [brackets] are in the list of sources at the end.
 
 Confidence: **W** published figure, **D** the DOT report on trucks [5], **M** measured from photos, **G** guess or simplification, **S** simplified for printing.
@@ -203,6 +203,91 @@ The Amfleet I coach's plate, all with the 0.12 mm profile:
 - The X1C cannot print the front left 18 x 28 mm, and draws purge and calibration lines along the front. Everything but the chassis stays clear of them; the chassis lies on its floor, which the interior covers.
 - The marks for supports are worked out from the numbers in `amfleet.scad`, so they follow if the ceiling is changed.
 
+## The Metroliner
+Behind `metroliner.scad`. Here lengths are from the end wall at the **blind** end, the one without a cab; right and left are as the engineer sees them, looking out of the cab. Everything not listed is as on the Amfleet.
+
+### The cars
+- **Order and types (W [2], [37]):** built by Budd for the Pennsylvania Railroad, 1967 to 1969: 31 coaches (800 to 830), 20 snack bar coaches (850 to 869), and 10 parlor cars (880 to 889). In service from January 16, 1969, by then for Penn Central.
+  The railroad ordered 20, 20, and 10 in 1966, and the state of Pennsylvania 11 more coaches, for a service between Harrisburg and Philadelphia that never came about [37].
+- So there was more than one kind of car, but all had one cab. The snack bar and parlor cars have other windows and interiors than the coach. Only the coach is modeled.
+- **As built, the roof was flat (M).** The housing of the rebuilt cars holds the resistors of the dynamic brakes and the air intakes for cooling the equipment under the floor [48].
+- **Rebuilt with a housing on the roof (W [38]):** four cars, 815, 816, 862, and 867, had an earlier kind from tests in 1972 to 1974. The program proper was at General Electric in Erie, Pennsylvania: the first train of rebuilt cars
+  ran on May 17, 1979, and by November 15, 1979, 31 of 37 were back. Coaches: 806, 810, 811, 814 to 818, and 821 to 830 [37].
+- **Seats (W [39]):** coach 76, snack bar coach 60, parlor 34 as built; 72, 56, and 48 after the rebuilding.
+
+### Dimensions
+| Item | Prototype | From |
+|---|---|---|
+| Length over the couplers, width | 85', 10' 6" | W [2] |
+| Height over the pantograph, locked down | 14' 10" | a page on DeviantArt [48], through a search summary: the only figure found, so not certain |
+| Weight | 166,000 lb | W, a copy of [2] seen in a search summary |
+| Truck centers, wheelbase, wheels | 59' 6", 102", 36" | D [40]; the same as the Amfleet's |
+| Windows | the Amfleet I's nine, and a narrow one at x 106-142" on both sides | M |
+| Side doors | center 21.5", as on the Amfleet, and x 921.5-949.5" at the cab end | M |
+| Cab side window | x 954-971", 81-110" ATR, on the right side only | M |
+| Nose | begins at x 951.5"; farthest forward at a crease 77.6" ATR, x 998"; middle panel 52" wide | M |
+| On the nose | engineer's window 24.5" wide and the door's 15.5", at the engineer's right; number board 21 x 15" at the other side; headlights 145" and marker lights 132" ATR | M |
+| Air outlets in the sides | x 192-244 and 740-792", 49-67.5" ATR | M |
+| Vents at the edge of the roof | x 75, 95, 877, and 897"; on rebuilt cars also 857" | M |
+| Housing on the roof | base x 262 to 775" at 132" ATR; top x 280 to 698" at 171.5" ATR; louvers x 308 to 687" | M |
+
+**How they were measured.** As on the Amfleet: the camera was solved for from the windows, taken as known. Then the rest was measured on the plane of the side, or from two photos at once.
+
+| Photo | Car | Used for | Errors |
+|---|---|---|---|
+| [P41] | 817 | right side, nose | windows within 1 to 3" |
+| [P42] | 826 | left side, nose | windows mostly 1 to 4 px |
+| [P43] | 880, parlor car | left side and housing, rebuilt | windows mostly under 4.6 px; two points on the nose 9 and 14 px |
+| [P44] | 856, snack bar coach | housing, together with 880 | 0.4 to 4.4 px for the points of the housing seen in both |
+
+- The two sides agree on the number plate and the air outlets to 1 to 4".
+
+### Truck (D)
+General Steel Industries' General 70, reports [40] and [41]. The drawings are figures 2.2-1 and 2.2-2 of [40].
+
+| Part | Reports | In the model |
+|---|---|---|
+| Frame and axle boxes | outside the wheels; cast | outside, for looks; an inner frame like the Amfleet's carries the axles, so that both take the same wheels |
+| Equalizer beams, with coil springs | one on each side | same, part of the truck |
+| Bolster, with coil springs under the body | 46" from the middle | same, on the chassis, because it stays square to the body |
+| Anchor rods | 54" from the middle | on the chassis, 56" from the middle: the frame, which is outside the wheels here, has to turn 12 degrees |
+| Motors, gears, brakes | one motor for each axle | left out; the brake arms are the Amfleet's (S) |
+
+- **Both trucks have the V brackets of the anchor rods toward the blind end** (M, 817 and 826). On the Amfleet they are toward the nearest end.
+- Report [5] describes other trucks of the General 70 family, and names the Metroliner service, but has no section on this truck.
+- The PDFs of the M3 [28] and R46 [29] projects were searched too. Only [5], which all three projects share, mentions the Metroliner.
+
+### Underfloor (M)
+`docs/metroliner_chassis_labels.pdf` has every part. Right side from 817 [P41], left side as built from 826 [P42], rebuilt from 880 [P43].
+- **Only the main transformer has a name from a source:** [40] puts it under the middle of the car. The air tank, pipes, and inlets are named by their looks. Everything else is "not identified."
+- 880 is a parlor car. That the rebuilt coaches have the same equipment is assumed.
+- The right side of a rebuilt car was not measured, for lack of a photo that shows it well. It is taken to be as built.
+- Boxes and tanks next to the trucks are cut short or moved, to clear them in curves. How far in the equipment reaches is a guess (G).
+
+### Interior (G)
+**No floor plan was found.** 76 seats, two and two, are 19 rows: one at the narrow window and two at each of the nine others, 41" apart. 72 are 18 rows, 43" apart. Photos of 1974 [P45] show the seats, cloth in red and orange, the racks, and the engineer's desk.
+The restrooms at the blind end, the lockers and baggage racks behind the cab, and the way through the cab are guesses. The ceiling is the Amfleet's.
+
+### Paint schemes
+| Scheme | Copied from | How sure |
+|---|---|---|
+| Pennsylvania, 1968 | 800 [39], 817 [P41], 826 [P42] | places to about 2"; the letters in the keystone by eye |
+| Penn Central, from 1969 | 803 [P46]; 801 in 1975 [39], whose mark is traced | the marks on the sides are placed as the keystones were. 803 had none on the nose |
+| Amtrak, arrow plates | 815 in 1977 and 813 in 1980 [39]; the plate at the blind end from [42], figure 10 | the plate to about 2" |
+| Amtrak Phase I | 809 at Trenton, October 1972, and 826 [39] | one side of each seen; to about 2" |
+| Amtrak Phase II, rebuilt | 823 and 824 in 1980 [39], 880 [P43] | stripes and nose to about 1" |
+
+- The marks and the word Amtrak read the same way on both sides. The arrow in the band of Phase I points to the cab on both.
+- 815 had one of the test housings on its roof when it was photographed. 813, never rebuilt, is the better match for the model.
+
+### Model engineering
+- **Checked like the Amfleets:** meshes; shell, chassis, and interior on the way in; swing of 12 degrees with every kind of wheels; the pantograph on its pins; and three controls that must collide. The three Amfleets were rebuilt too: their files are identical
+  to those before the Metroliner was added.
+- **Louvers of the housing:** each slat grows out at 45 degrees. A first version had flat grooves, which the G-code showed as bridges 110 mm long. The mesh in its front ends below the edge of the roof, or it would have left slivers.
+- **Plates:** one for each car, two alike in each project. The outer frames make the trucks 26 mm wide, and the cab end is 6" longer, so the parts were placed by a search over random layouts. At least 0.8 mm is left between brims.
+- Slicing in Bambu Studio 2.9.2 with `--debug 2` gives no slicing warnings for either project, nor for `truck_metroliner_metal`. The `assembled_...` files give "unsupported overhangs."
+- **Not checked:** a print of anything, opening the projects in the program's window, and a coupled pair on curves.
+
 ## Open questions, most useful first
 1. A floor plan of the Amfleet I coach with 84 seats, as built.
 2. A broadside photo of the right side of an Amfleet II, underfloor.
@@ -210,6 +295,7 @@ The Amfleet I coach's plate, all with the 0.12 mm profile:
 4. The underside.
 5. The right side of a cafe car, underfloor, in better light, and its lettering in Phases I and II.
 6. Shaft sizes of 36" HO wheelsets sold today.
+7. For the Metroliner: a floor plan of the coach, a broadside photo of the right side of a rebuilt one, a diagram of what is under the floor, and a dependable figure for the height. The *Car and Locomotive Cyclopedia* of 1970 should have a drawing.
 
 ## Sources
 Everything that was used, looked at, or tried. "Not opened" means that the link was dead, refused, or returned an error page instead of the file; it is listed all the same, with the name of the file. Links were tried on 2026-12-30 and 31.
@@ -270,10 +356,44 @@ Everything that was used, looked at, or tried. "Not opened" means that the link 
 35. "Amdinette in the Penn Coach Yard, 1970s," Amtrak, https://history.amtrak.com/archives/amdinette-in-the-penn-coach-yard-1970s (dead link: "Not found")
 36. Amtrak archive pages seen only as search results: https://history.amtrak.com/archives/amcafe-interior, https://history.amtrak.com/archives/interior-of-amfleet-cafe-car-no20009-1981, https://history.amtrak.com/archives/interior-of-amclub-car-no.-20118-1981, and https://history.amtrak.com/archives/amfleet-ii-lounge-car
 
+**Added for the Metroliner: read and used**
+
+37. "Metroliner Equipment Conversions," On Track On Line, http://www.on-track-on-line.com/amtkrinf-metrocon.shtml. Types, numbers, which were rebuilt, and what became of them
+38. Christopher T. Baer, "PRR Chronology," Pennsylvania Railroad Technical and Historical Society: `PRR1979.pdf`, http://www.prrths.com/newprr_files/Hagley/PRR1979.pdf, for the rebuilding; also `PRR1970.pdf` to `PRR1977.pdf` and `PRR1980.pdf` in the same place
+39. "Amtrak Photo Archive: the Metroliners," https://www.hebners.net/Amtrak/amtMETRO.html. Seats, and photos, by the names of their files: 800 (`amt800a`, `amt800b`, `prr800`), 801 (`amt801Elizabeth_NJ`), 809 (`amt809`, `Amt809TrentonNJ10-72`), 813 (`Amt813atBaltreMD9-11-80SZ`),
+    815 (`amt815`, `Amt815atWilltonDE7-2-77EM`), 818 (`amt818 Elizabeth_NJ`), 819 (`Metro819`), 823 (`amt823`, `Amt823SElbethNJ8-7-80SZ`), 824 (`amt824`), 826 (`amt826`), and 828 (`amt828`). Not copied here
+40. James M. Herring (The Budd Company), "Metroliner Ride Improvement Program," final report, FRA-RT-73-30, Federal Railroad Administration, February 1973, `Metroliner Ride Improvement Program Feb 1973.pdf`,
+    https://railroads.dot.gov/sites/fra.dot.gov/files/fra_net/14627/Metroliner%20Ride%20Improvement%20Program%20Feb%201973.pdf
+41. "Metroliner Truck Improvement Program," final report, FRA/ORD-80/74, Federal Railroad Administration (work by GSI Engineering), September 1980, `1980_METROLINER TRUCK IMPROVEMENT PROGRAM.PDF`,
+    https://railroads.dot.gov/sites/fra.dot.gov/files/fra_net/16033/1980_METROLINER%20TRUCK%20IMPROVEMENT%20PROGRAM.PDF; its page in the library, https://railroads.dot.gov/elibrary/metroliner-truck-improvement-program
+42. "Test Results Report, Metroliner Truck Improvement Program, In Support of Test Request RR 254, Volume I," FRA/ORD-78-31, Federal Railroad Administration, May 1978, `Test Results Report Metroliner Truck Improvement Program In Support of Test Request RR 254 Volume I May 1978.pdf`,
+    https://railroads.dot.gov/sites/fra.dot.gov/files/fra_net/14656/Test%20Results%20Report%20Metroliner%20Truck%20Improvement%20Program%20In%20Support%20of%20Test%20Request%20RR%20254%20Volume%20I%20May%201978.pdf
+
+The three reports are not included here; use the links. The site refuses automated downloads, so open them in a browser.
+
+**For the Metroliner, looked at for background**
+
+43. "Penn Central Post," March 1969, `post-0369.pdf`, Canada Southern Railway Historical Society, http://www.canadasouthern.com/caso/post/images/post-0369.pdf
+44. "Metroliner Cab Car," Amtrak Wiki, https://amtrak.fandom.com/wiki/Metroliner_Cab_Car, and "Amtrak Metroliner," CPTDB Wiki, https://cptdb.ca/wiki/index.php/Amtrak_Metroliner
+
+**For the Metroliner, not opened**
+
+45. "Metroliner Truck Test," RG 125/1, "Ride Quality Analysis," July 1975, `Metroliner Truck Test RG 125 1  Ride Quality Analysis July 1975.pdf`, https://railroads.dot.gov/sites/fra.dot.gov/files/fra_net/14628/Metroliner%20Truck%20Test%20RG%20125%201%20%20Ride%20Quality%20Analysis%20July%201975.pdf (refuses automated requests)
+46. "Birth of the Metroliners," *Passenger Train Journal*, 2007, `Birth of the Metroliners 2007 PTJ.pdf`, https://www.hoby.co.nz/maps/RR%20reading/pdf2/Birth%20of%20the%20Metroliners%202007%20PTJ.pdf (dead link: 404)
+47. "Metroliner," http://www.coronayard.com/metroliner.html (dead link: the domain is for sale)
+
+**For the Metroliner, seen only as search results or their summaries**
+
+48. "Refitted Metroliners: Prototypes for Upgrading the Fleet," Transportation Research Board, https://trid.trb.org/View/34010, on what the housing is for; "PRR Budd Metroliner," https://www.deviantart.com/peytonfield6/art/PRR-BUDD-METROLINER-1131941915, for the height;
+    https://loco-info.com/view.aspx?id=12211; and Bruce Goldberg's history of the Metroliners, cited by [2]
+49. Models: "Walthers Metroliners pics," https://acmodels.boards.net/thread/128/walthers-metroliners-pics?page=3; "Updating Welz Metroliners," https://ogrforum.com/topic/updating-welz-metroliners; "MTH older Amfleet set," https://ogrforum.com/topic/mth-older-amfleet-set;
+    "The Various Types Of Metroliners," https://forum.trains.com/t/the-various-types-of-metroliners/242045; "Compared to 1950s Budd fluted-design coaches, how much less, if any, did Metroliner coaches weigh?" https://forum.trains.com/t/compared-to-1950s-budd-fluted-design-coaches-how-much-less-if-any-did-metroliner-coaches-weigh/167884; and a review,
+    "Walthers HO Metroliner electric passenger train," https://trains.com/?p=38846
+
 **Software:** OpenSCAD 2021.01, Blender 5.3.1, PrusaSlicer, Bambu Studio 2.9.2, Python with NumPy, SciPy, and pycairo.
 
 ### Photos on Wikimedia Commons
-https://commons.wikimedia.org/wiki/Category:Amfleet_I_coaches and https://commons.wikimedia.org/wiki/Category:Amfleet_II_coaches. Used to measure or to look; not copied here.
+https://commons.wikimedia.org/wiki/Category:Amfleet_I_coaches and https://commons.wikimedia.org/wiki/Category:Amfleet_II_coaches. Those of the Metroliner, from P41 on, are mostly in https://commons.wikimedia.org/wiki/Category:Metroliner_(train). Used to measure or to look; not copied here.
 
 | | File | By | License |
 |---|---|---|---|
@@ -317,3 +437,22 @@ https://commons.wikimedia.org/wiki/Category:Amfleet_I_coaches and https://common
 | P38 | `Amtrak snack car.jpg`, November 2007 | NHRHS2010 | CC BY-SA 3.0 |
 | P39 | `Amfleet galley.jpg`, January 2007 | Svetlana Miljkovic | public domain |
 | P40 | `Amtrak Cafe & Dining Cars @ DeLand SunRail Station.jpg`, November 2024 | DanTD | CC BY 4.0 |
+| P41 | `Metroliner at Jenkinstown 1968 postcard.jpg`, 817, March 1968 | unknown | public domain |
+| P42 | `Metroliner1968.jpg`, 826, about 1968 | Lthomson1 | public domain |
+| P43 | `Southbound Amtrak Metroliner with cab car 880 at Bowie, December 1980.jpg` | Roger Puta | public domain |
+| P44 | `Southbound Amtrak Metroliner with cab car 856 at Bowie station, December 1980.jpg` | Roger Puta | public domain |
+| P45 | National Archives 556656, 556657 (cab), 556667, 556671, and 556676 (snack bar), April 1974. Files ending in `NARA - 556656.jpg` and so on | Jim Pickerell | public domain |
+| P46 | `PC 803 Metroliner Test Train (note full length coaches) at Harman, MD on June 28, 1969 (21878348604).jpg` | railfan 44 | public domain |
+| P47 | `Penn Central Metroliner 851 at Glenn Dale, Maryland on March 23, 1969.jpg` | Roger Puta | public domain |
+| P48 | `Penn Central Train 2000, The Metroliner Inaugural Run waiting to depart Washington Union Station on January 16, 1969 (23603026310).jpg`, 880 | Roger Puta | public domain |
+| P49 | `Penn Central Train 2000, The Metroliner on the Inaugural Run of Metroliners passing Ivy City Terminal, Washington DC on January 16, 1969 (23271943613).jpg`, 854 | Roger Puta | public domain |
+| P50 | `Metroliner (24291720919).jpg`, January 1969 | Roger Puta | public domain |
+| P51 | `Amtrak Metroliner at MP 82 on the Amtrak Baltimore Division, about 2 miles south of Gunpow in December 1980 (33987007675).jpg`, 857 | Marty Bernard | public domain |
+| P52 | `Amtrak Metroliner 882 near Seabrook, MD in December 1980 (33857239831).jpg`, and a photo of 888, `AMTK Metroliner 888... (35367073764).jpg` | Marty Bernard | public domain |
+| P53 | `Metroliner train near Seabrook, Maryland, December 1980.jpg`, 881 | Roger Puta | public domain |
+| P54 | `Metroliner train at Wilmington, August 19, 1977.jpg`, 883; `Amtrak Metroliners and E60 at Wilmington, August 1977.jpg`, 868; `Metroliner passing Edgemoor Yard, January 15, 1977.jpg` | WES | CC BY 2.0 |
+| P55 | `Amtrak 860 at the Railroad Museum of Pennsylvania, September 2006.jpg` | David Wilson | CC BY 2.0 |
+| P56 | `RR Snack Bar Coach Unidentified.JPG`, 860 in 2015 | Derek Ramsey | CC BY-SA 4.0 |
+| P57 | `0383 Strasburg - Railroad Museum of Pennsylvania - Flickr - KlausNahr.jpg`, December 2010 | Klaus Nahr | CC BY-SA 2.0 |
+| P58 | `Amtrak 9800.jpg`, 2013, and `Amtrak 9800 conference car at Washington Union Station, March 2019.jpg` | Ken; Charles Fulton | CC BY 2.0 |
+| P59 | `Keystone Service train at Downingtown station, September 20, 1985.jpg` | Hikki Nagasaki | public domain |

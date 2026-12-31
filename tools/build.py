@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Export the STLs from amfleet.scad and check them. Needs openscad, numpy and scipy.
+"""Export the STLs from amfleet.scad and metroliner.scad and check them. Needs openscad, numpy and scipy.
 
     python3 tools/build.py                  # all parts, then all interference checks
     python3 tools/build.py shell_long truck     # only these parts
     python3 tools/build.py --checks         # only the interference checks
     python3 tools/build.py check_screws     # only this kind of check
+    python3 tools/build.py --metroliner     # only the Metroliner; --amfleet: only the Amfleets
 
 Everything runs in parallel. STLs are written as binary, in stl/.
 """
@@ -15,12 +16,13 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SCAD, OUT = os.path.join(ROOT, 'amfleet.scad'), os.path.join(ROOT, 'stl')
-CARS = ('short', 'long', 'cafe')
-PARTS = {f'{p}_{c}{x}': 1 for c in CARS for p, x in (('shell', ''), ('chassis', ''), ('interior', '_front'), ('interior', '_rear'), ('assembled', ''))}
-PARTS.update(truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)                        # and how many solids each should be
+OUT = os.path.join(ROOT, 'stl')
+CARS, METRO = ('short', 'long', 'cafe'), ('metroliner', 'metroliner_rebuilt')
+PARTS = {f'{p}_{c}{x}': 1 for c in CARS + METRO for p, x in (('shell', ''), ('chassis', ''), ('interior', '_front'), ('interior', '_rear'), ('assembled', ''))}
+PARTS.update(truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4, truck_metroliner=1, truck_metroliner_metal=1, pantograph_metroliner=2)                        # and how many solids each should be
 BED = 256                                                        # mm
 IN = 25.4 / 87.1
+SIZE_METRO = [(10 + 1001) * IN, 126 * IN + 2 * .35, 172 * IN - .07 + 1.6 + .7]       # with buffer beam and pantograph
 SIZE = [(992 + 2 * 10) * IN, 126 * IN + 2 * .35, 152 * IN + .7 + .35]   # the assembled car: published width and height plus flanges and raised trim; length measured
 LONG, CAFE = {'long': True}, {'cafe': True}
 GEARS = ('printed', 'hollow', 'metal', 'flush')
@@ -35,17 +37,26 @@ CHECKS += [('check_axles', {'gear': g}, True) for g in ('printed', 'hollow', 'me
 CHECKS += [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False),
            ('check_swing', {'swing': [12], 'gear': 'hollow', 'hub_out': 2, 'fresh': 'running'}, False), ('check_halves', {'half_gap': .2}, False),
            ('check_axles', {'gear': 'sleeve', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)]
+# the Metroliner: m picks its file
+M, MR = {'m': 1}, {'m': 1, 'rebuilt': True}
+for o in (M, MR):
+    CHECKS += [(c, o, True) for c in ('check_chassis', 'check_insert', 'check_interior', 'check_halves', 'check_screws', 'check_extras')]
+    CHECKS += [('check_lower', {'lower': z, **o}, True) for z in LOWER]
+    CHECKS += [('check_swing', {'swing': [-12, 0, 12], 'gear': g, **o}, True) for g in GEARS]
+CHECKS += [('check_axles', {'gear': g, **M}, True) for g in GEARS]
+CHECKS += [('check_swing', {'swing': [25], **M}, False), ('check_extras', {'push': .3, **M}, False), ('check_axles', {'gear': 'metal', 'metal_d': 3.2, **M}, False)]
 
-BIG = [f'{p}_{c}{x}' for c in CARS for p, x in (('shell', ''), ('chassis', ''), ('interior', ''))] + ['running_' + g for g in GEARS]     # slow to work out: done once, and reused by whatever needs them
+BIG = [f'{p}_{c}' for c in CARS + METRO for p in ('shell', 'chassis', 'interior')] + [f'running_{r}{g}' for r in ('', 'metroliner_') for g in GEARS]     # slow to work out: done once, and reused by whatever needs them
 
 
 def needs(name, defs={}):
     """The big parts that a part or check uses."""
-    c = next((c for c in CARS[1:] if c in name or defs.get(c)), 'short')
+    metro = 'metroliner' in name or 'm' in defs
+    c = METRO['rebuilt' in name or 'rebuilt' in defs] if metro else next((c for c in CARS[1:] if c in name or defs.get(c)), 'short')
     what = {'shell': ['shell'], 'chassis': ['chassis'], 'interior': ['interior'], 'assembled': ['shell', 'chassis', 'interior'], 'check_chassis': ['shell', 'chassis'], 'check_insert': ['shell', 'chassis'],
             'check_interior': ['shell', 'chassis', 'interior'], 'check_screws': ['shell', 'chassis', 'interior'], 'check_lower': ['shell', 'interior'], 'check_swing': ['shell', 'chassis', 'running'],
-            'check_halves': ['interior']}.get(name if name.startswith('check') else name.split('_')[0], [])
-    return ['running_' + defs.get('gear', 'printed') if w == 'running' else f'{w}_{c}' for w in what]
+            'check_halves': ['interior'], 'check_extras': ['shell']}.get(name if name.startswith('check') else name.split('_')[0], [])
+    return ['running_' + 'metroliner_' * metro + defs.get('gear', 'printed') if w == 'running' else f'{w}_{c}' for w in what]
 
 
 SLOTS = threading.Semaphore(max(2, (os.cpu_count() or 4) * 2 // 3))
@@ -58,8 +69,10 @@ def scad(out, defs):
 
 def run_scad(out, defs):
     t = time.time()
+    defs = dict(defs); metro = bool(defs.pop('m', 0)) or 'metroliner' in defs['part']
+    if metro and defs['part'].split('_')[0] in ('truck', 'pantograph'): defs['part'] = defs['part'].replace('_metroliner', '')        # the file names say which car, the parts do not
     args = [a for k, v in defs.items() for a in ('-D', f'{k}="{v}"' if isinstance(v, str) else f'{k}={str(v).lower()}')]
-    r = subprocess.run(['openscad', '-o', out, *args, SCAD], capture_output=True, text=True)
+    r = subprocess.run(['openscad', '-o', out, *args, os.path.join(ROOT, 'metroliner.scad' if metro else 'amfleet.scad')], capture_output=True, text=True)
     return r.stderr, time.time() - t
 
 
@@ -120,8 +133,9 @@ def build(part, tmp):
     verdict, good = slicer_verdict(out)
     good &= bad == 0 and len(comp) == PARTS[part] and vol > 0
     if part.startswith('assembled'):
-        good &= bool(abs(size - SIZE).max() < .1)
-        verdict += ', size as published' if abs(size - SIZE).max() < .1 else f', SIZE SHOULD BE {np.round(SIZE, 1)}'
+        want = SIZE_METRO if 'metroliner' in part else SIZE; right = bool(abs(size - want).max() < .1)
+        good &= right
+        verdict += ', size as published' if right else f', SIZE SHOULD BE {np.round(want, 1)}'
     else:
         good &= bool(size.max() < BED)
     msg = f'{part:30} {"ok " if good else "BAD"} {len(tri):6} faces, {bad} bad edges, {len(comp)} solid(s), {vol/1000:.1f} cm3, {" x ".join("%.1f" % x for x in size)} mm, {verdict}, {t:.0f} s'
@@ -143,22 +157,29 @@ def check(c, tmp, i):
     return f'{name:15} {str(defs):50} {"ok " if good else "BAD"} {what}{"" if want_empty else "  (control: should touch)"}, {t:.0f} s', good
 
 
+def saving(n):
+    if n.startswith('running'): return {'part': 'save_running', 'gear': n.split('_')[-1], **(M if 'metroliner' in n else {})}
+    return {'part': 'save_' + n}
+
+
 def main():
     names = [a for a in sys.argv[1:] if not a.startswith('-')]
-    todo = [c for c in CHECKS if not names or c[0] in names]
+    which = [w for w in (False, True) if ('--amfleet', '--metroliner')[not w] not in sys.argv]            # leaves one car out
+    todo = [c for c in CHECKS if (not names or c[0] in names) and ('m' in c[1]) in which]
+    parts = [p for p in PARTS if ('metroliner' in p) in which]
     only = '--checks' in sys.argv or bool(names) and not set(names) - {c[0] for c in CHECKS}
     names = [n for n in names if n in PARTS]
-    full = len(todo) == len(CHECKS)
+    full = not names
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(max(2, (os.cpu_count() or 4) * 2 // 3)) as ex:
-        wanted = {n for p in ([] if only else names or PARTS) for n in needs(p)} | ({n for c, d, _ in todo for n in needs(c, d)} if only or full else set())
-        saved = {n: ex.submit(scad, os.path.join(tmp, n + '.nef3'), {'part': 'save_' + n, **({'gear': n[8:]} if n.startswith('running') else {})}) for n in BIG if n in wanted}
+        wanted = {n for p in ([] if only else names or parts) for n in needs(p)} | ({n for c, d, _ in todo for n in needs(c, d)} if only or full else set())
+        saved = {n: ex.submit(scad, os.path.join(tmp, n + '.nef3'), saving(n)) for n in BIG if n in wanted}
 
         def ready(f, c, *a):                                   # the small parts and checks need not wait for the big parts
             name, defs = (c, {}) if isinstance(c, str) else c[:2]
             return ex2.submit(lambda: ([saved[n].result() for n in needs(name, defs)], f(c, tmp, *a))[1])
         ex2 = ThreadPoolExecutor(64)                           # these mostly wait; the number that run at once is limited in scad()
-        jobs = [] if only else [ready(build, p) for p in (names or PARTS)]
+        jobs = [] if only else [ready(build, p) for p in (names or parts)]
         if only or full:
             jobs += [ready(check, c, i) for i, c in enumerate(todo)]
         ok = True

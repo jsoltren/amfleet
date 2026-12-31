@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Writes the Bambu Studio project Amfleet_plates.3mf: one X1C plate per car, everything for a car on its plate.
+"""Writes the Bambu Studio projects: one X1C plate per car, everything for a car on its plate.
 
-    python3 plates/make_plates.py [settings.3mf]
+    python3 plates/make_plates.py [amfleet|metroliner|metroliner_rebuilt] [settings.3mf]
+
+Amfleet_plates.3mf has the three Amfleets. Metroliner_plates.3mf has the Metroliner as built and Metroliner_rebuilt_plates.3mf the rebuilt one: they ran
+in pairs, so each has two plates, one for each car. Without a name it writes all three.
 
 settings.3mf: a project saved by Bambu Studio for the X1C, 0.4 nozzle, "0.12mm Fine" and Bambu PLA Basic, to take the
 printer, filament, and process settings from; normally the project being replaced. Needs numpy. It stops if two parts,
@@ -38,12 +41,28 @@ PLACES = {
     'wheels':         (0,     [(240, 197), (196, 240)]),
     'axle':           (0,     [(206, 217), (191, 217), (206, 202), (220, 203)]),
 }
-CARS = {'short': 'Amfleet I coach', 'cafe': 'Amfleet I cafe car', 'long': 'Amfleet II coach'}
+# The Metroliner has wider trucks and a pantograph
+PLACES_M = {
+    'shell':            (8.3,   [(127.9, 153.7)]),
+    'chassis':          (188.3, [(127.0, 100.4)]),
+    'interior front':   (-36.7, [(174.4, 171.8)]),
+    'interior rear':    (-36.7, [(70.9, 91.4)]),
+    'truck':            (53.3,  [(226.4, 180.5), (177.2, 217.0)]),
+    'pantograph deck':  (90,    [(41.1, 44.2)]),
+    'pantograph frame': (90,    [(241.8, 226.5)]),
+    'wheels':           (-36.7, [(95.6, 31.3), (64.8, 36.0)]),
+    'axle':             (0,     [(54.8, 244.9), (67.2, 252.6), (4.2, 31.3), (78.8, 243.8)]),
+}
+SETS = {'amfleet': ('Amfleet_plates', 'Amtrak Amfleet, HO scale', {'short': 'Amfleet I coach', 'cafe': 'Amfleet I cafe car', 'long': 'Amfleet II coach'}),
+        'metroliner': ('Metroliner_plates', 'Budd Metroliner coaches, HO scale', {'metroliner': ('Metroliner coach 1', 'Metroliner coach 2')}),
+        'metroliner_rebuilt': ('Metroliner_rebuilt_plates', 'Budd Metroliner coaches, rebuilt 1979-80, HO scale', {'metroliner_rebuilt': ('Rebuilt Metroliner coach 1', 'Rebuilt Metroliner coach 2')})}
 
-# Numbers from amfleet.scad, in inches but for the screw blocks
-SCAD = (HERE.parent / 'amfleet.scad').read_text()
+# Numbers from amfleet.scad and metroliner.scad, in inches but for the screw blocks
+SCAD, METRO = (HERE.parent / 'amfleet.scad').read_text(), (HERE.parent / 'metroliner.scad').read_text()
 def number(name):
     return float(re.search(rf'\b{name}\s*=\s*([\d.]+)\s*;', SCAD)[1])
+def pair(name):
+    return json.loads(re.search(rf'\b{name}\s*=\s*(\[[^]]*\])\s*;', METRO)[1])
 IN = 25.4 / number('scale_ratio')
 LB, SILL, FLOOR = number('Lb'), number('z_sill'), number('z_floor')
 BLOCK = json.loads(re.search(r'\bboss\s*=\s*(\[[^]]*\])', SCAD)[1])
@@ -51,14 +70,17 @@ BLOCK = json.loads(re.search(r'\bboss\s*=\s*(\[[^]]*\])', SCAD)[1])
 # A single line of supports, WIDE mm to each side, goes along the middle of each part of the shell's ceiling and stops SHORT mm from the steps in it:
 # with 1.2, two lines beside the steps bridge 12 to 16 mm.
 WIDE, SHORT = 3, .8
-def shell_boxes():
+def shell_boxes(car):
     """Along the car from its middle, across it, and up from the bed, mm: the ceiling, high and at both ends, and the four screw blocks beside the doors."""
-    half, end, up = LB / 2 * IN, number('x_vest') * IN, lambda z: (z - SILL) * IN
+    half, up = LB / 2 * IN, lambda z: (z - SILL) * IN
     high, low = up(number('z_pan')), up(number('z_vest'))
-    out = [((-half + end + SHORT, half - end - SHORT), (-WIDE, WIDE), (high - .5, high + 1.5))]
-    for k in (-1, 1):
-        out.append((sorted((k * (half - end + SHORT), k * (half - 1.3 - SHORT))), (-WIDE, WIDE), (low - .5, low + 1.5)))
-        x = k * (half - number('door_x') * IN)
+    if car.startswith('metroliner'): ends, doors, last = pair('x_low'), (number('door_x'), sum(pair('cab_door')) / 2), 984.5      # the nose slopes back
+    else: ends, doors, last = [f(number('x_vest')) for f in (float, LB.__sub__)], [f(number('door_x')) for f in (float, LB.__sub__)], LB - 1.3 / IN
+    a, b = (x * IN - half for x in ends)
+    out = [((a + SHORT, b - SHORT), (-WIDE, WIDE), (high - .5, high + 1.5))]
+    for lo, hi, door in ((-half + 1.3, a, doors[0]), (b, last * IN - half, doors[1])):
+        out.append(((lo + SHORT, hi - SHORT), (-WIDE, WIDE), (low - .5, low + 1.5)))
+        x = door * IN - half
         out += [((x - BLOCK[0] / 2, x + BLOCK[0] / 2), y, (up(FLOOR) - .9, up(FLOOR) + .9)) for y in ((-15.5, -BLOCK[1]), (BLOCK[1], 15.5))]
     return out
 
@@ -66,6 +88,7 @@ def chassis_boxes(car):
     """The step wells stick out from the floor. It lies upside down: up from the bed is down on the car."""
     half, z = LB / 2 * IN, (FLOOR - SILL) * IN
     ends = [(-half, -half + 66 * IN), (half - (26 if car == 'long' else 66) * IN, half)]
+    if car.startswith('metroliner'): ends[1] = (908 * IN - half, half)
     return [(x, y, (z - .6, z + .8)) for x in ends for y in ((-17.5, -14.6), (14.6, 17.5))]
 
 def load(name):
@@ -110,9 +133,11 @@ def parts(car):
     tall = [m for m in wheels if np.ptp(m[0][:, 2]) > 8]
     flat = [m for m in wheels if np.ptp(m[0][:, 2]) <= 8]
     assert len(tall) == 2 and len(flat) == 4, (len(tall), len(flat))
-    return [('shell', load(f'shell_{car}'), SHELL, enforcer(shell_boxes())), ('chassis', load(f'chassis_{car}'), CHASSIS, enforcer(chassis_boxes(car))),
+    if metro := car.startswith('metroliner'):
+        roof = [(f'pantograph {n}', m, NONE, None) for n, m in zip(('deck', 'frame'), sorted(pieces(*load('pantograph_metroliner')), key=lambda m: -np.ptp(m[0][:, 2])))]
+    return [('shell', load(f'shell_{car}'), SHELL, enforcer(shell_boxes(car))), ('chassis', load(f'chassis_{car}'), CHASSIS, enforcer(chassis_boxes(car))),
             ('interior front', load(f'interior_{car}_front'), OUTER, None), ('interior rear', load(f'interior_{car}_rear'), OUTER, None),
-            ('truck', load('truck'), NONE, None), ('wheels', join(flat), NONE, None), ('axle', tall[0], OUTER, None)]
+            ('truck', load('truck_metroliner' if metro else 'truck'), NONE, None), ('wheels', join(flat), NONE, None), ('axle', tall[0], OUTER, None)] + (roof if metro else [])
 
 # --- checks: how far apart the parts are
 def hull(p):
@@ -175,15 +200,14 @@ def mesh(i, v, f):
             ''.join('<triangle v1="%d" v2="%d" v3="%d"/>' % tuple(t) for t in f) + '</triangles></mesh></object>\n')
 
 def write(cars, title, settings, out):
-    assert len(cars) <= 4, 'more than four plates go three to a row'
     objs, build, conf, plates = [], [], [], []
     new = iter(range(1, 1000)).__next__
     ident = 100
-    for k, (which, car) in enumerate(cars.items()):
+    for k, (which, car) in enumerate((w, c) for w, names in cars.items() for c in ([names] if isinstance(names, str) else names)):
         inst, placed = [], []
         for part, (v, f), cfg, enf in parts(which):
             name = f'{car}, {part}'
-            deg, where = PLACES[part]
+            deg, where = (PLACES_M if which.startswith('metroliner') else PLACES)[part]
             v = turn(v, deg)
             lo, hi = v.min(0), v.max(0)
             mid = (lo + hi) / 2                              # centered, as Bambu Studio keeps them
@@ -245,5 +269,7 @@ def write(cars, title, settings, out):
     print(out, Path(out).stat().st_size)
 
 if __name__ == '__main__':
-    out = HERE / 'Amfleet_plates.3mf'
-    write(CARS, 'Amtrak Amfleet, HO scale', sys.argv[1] if len(sys.argv) > 1 else out, out)
+    a = sys.argv[1:]; which = [a.pop(0)] if a and a[0] in SETS else list(SETS)
+    for name, title, cars in map(SETS.get, which):
+        out = HERE / f'{name}.3mf'
+        write(cars, title, a[0] if a else out if out.exists() else HERE / 'Amfleet_plates.3mf', out)

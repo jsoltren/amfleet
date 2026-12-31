@@ -1,8 +1,8 @@
-# Amtrak Amfleet I and II coaches and cafe car, HO scale (1:87.1)
+# Amtrak Amfleet I and II, and the Budd Metroliner, HO scale (1:87.1)
 
 ![An Amfleet II coach and an Amfleet I behind it, in Phase VII paint with decals](docs/train.jpg)
 
-`amfleet.scad` is the parametric source. There are three cars:
+`amfleet.scad` is the parametric source. There are three Amfleet cars, and [the Metroliner](#metroliner) they were derived from, which has a section of its own:
 
 | | Short-distance coach: Amfleet I (1975-77) | Cafe car: Amfleet I | Long-distance coach: Amfleet II (1980-83) |
 |---|---|---|---|
@@ -12,6 +12,8 @@
 | Also inside | two restrooms | snack bar, restroom, storage | two restrooms, luggage shelves, closets |
 
 ![Amfleet I cafe car in Phase VI paint](docs/cafe.jpg)
+
+![A pair of Metroliner coaches as built, in Pennsylvania paint](docs/metroliner.jpg)
 
 Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Nothing here has been test-printed yet.** It passes the software checks under "Rebuilding," and the
 screws, axle clips, and wheels are based on those of the M3 below. Print one truck and one set of wheels first.
@@ -45,7 +47,7 @@ Neither of the others is needed to build this one.
 | `wheels_metal` | 2 | instead of `wheels`: not wheels, but sleeves to put bought wheelsets in the regular `truck` | |
 | `assembled_short`, `assembled_cafe`, `assembled_long` | - | a whole car fused into one solid, to look at and share | 295 long |
 
-Trucks and wheels are the same for all cars. A shell fits only the chassis and interior with the same word in their names.
+Trucks and wheels are the same for these three cars. A shell fits only the chassis and interior with the same word in their names.
 
 Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), 8 more for `wheels_hollow` (all self-tapping), glue for the interior and for
 the solid `wheels`, body-mount knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
@@ -185,7 +187,7 @@ wheel. The bottoms of the recesses set the gauge. Check it, and see that the whe
 two sleeves for that and two for 2.0 mm. For any other shaft: `openscad -o truck_metal.stl -D 'part="truck_metal"' -D 'metal_d=2.2' amfleet.scad`. In the software checks, pointed axle ends clear
 the brackets on the chassis. No bought wheelset has been tried.
 
-The trucks turn 12 degrees each way without touching anything. A 24-inch curve needs about 10.
+The trucks, the Metroliner's too, turn 12 degrees each way without touching anything. A 24-inch curve needs about 10.
 
 ## Decals and paint
 ![Every scheme: Amfleet I coaches at the left, cafe cars in the middle, Amfleet II coaches at the right](docs/liveries.jpg)
@@ -213,23 +215,104 @@ For another car: `python3 decals/decals.py short 4 21185` (short, cafe, or long;
 The best documented are Phase VI on the Amfleet II and Phase VII. The weakest are the arrow of Phase I, the NortheastDirect lettering, and the middle of the Phase V band: page 4 of each says why.
 There is no Phase I or II sheet for the cafe car, because no photo of its lettering then was found. Business class and lounge cars had other colors or words and are not included.
 
+## Metroliner
+![A pair of rebuilt Metroliner coaches in Amtrak Phase II paint](docs/metroliner_rebuilt.jpg)
+
+The Amfleet took over the body, windows, and truck spacing of the Budd Metroliner, an electric multiple-unit car built from 1967 to 1969 for the Pennsylvania Railroad's line between New York and Washington.
+`metroliner.scad` builds on `amfleet.scad` and changes what is different: the cab end, the half windows, the roof, the trucks, the equipment, and the seats. It is the **coach**, 800 to 830, in two versions:
+
+| | As built (1967-69) | Rebuilt by General Electric (1979-80) |
+|---|---|---|
+| Names of the files | `..._metroliner` | `..._metroliner_rebuilt` |
+| Roof | flat | a long housing for the resistors and the air intake |
+| Air outlets in the sides | four, two on each side | closed, only the joints are left |
+| Equipment on the left side | after 826 | after 880, a parlor car |
+| Seats | 76 | 72 |
+| Railroads | Pennsylvania, Penn Central, Amtrak | Amtrak |
+
+![Noses of the two versions: Penn Central as built, and Amtrak Phase II rebuilt](docs/metroliner_noses.jpg)
+
+They ran in pairs, coupled blind end to blind end, with a cab at each outer end. **So print two of everything.** The snack bar coaches (850 to 869) and parlor cars (880 to 889) had other windows and are not modeled.
+Like the Amfleets, **none of this has been test-printed yet.**
+
+### Parts and plates
+
+| File in `stl/` | Qty per car | What it is | Size (mm) |
+|---|---|---|---|
+| `shell_metroliner` or `shell_metroliner_rebuilt` | 1 | body with cab end | 295 long; 231 x 231 on the bed |
+| `chassis_metroliner` or `chassis_metroliner_rebuilt` | 1 | floor, equipment, pilot, step wells, truck bolsters | 228 x 228 on the bed |
+| `interior_metroliner_front`, `_rear`, or `interior_metroliner_rebuilt_front`, `_rear` | 1 each | the two halves of the interior, cab included; the front is the blind end | 135 and 152, or 140 and 146, x 29 |
+| `truck_metroliner` | 2 | General Steel truck with its frame outside the wheels, in one piece | 37 x 26 |
+| `pantograph_metroliner` | 1 | pantograph, folded: a deck with its insulators, and the frame | 57 x 39 |
+| `wheels_hollow` or `wheels` | 2 | the Amfleet's, see "Wheels" | |
+| `truck_metroliner_metal` | 2 | instead of `truck_metroliner`: for bought metal wheelsets, with slots for the points of their axles | 37 x 26 |
+| `assembled_metroliner`, `assembled_metroliner_rebuilt` | - | a whole car fused into one solid, to look at and share | 295 long |
+
+Everything for a car fits on one plate, and each project has two identical plates, one for each car of the pair:
+
+| Project | Each plate | Plastic |
+|---|---|---|
+| `plates/Metroliner_plates.3mf`, as built | 9.6 h | 141 g |
+| `plates/Metroliner_rebuilt_plates.3mf` | 9.8 h | 145 g |
+
+- Print them as described under "The quick way," with the same settings, bed, and line of supports. Both slice without warnings in Bambu Studio 2.9.2.
+- Part by part, use the Amfleet's settings in the table above. A `truck_metroliner` takes 22 minutes and 2.4 g and the pantograph 15 minutes and 1.9 g, both with 0.12mm Fine and no supports.
+- The `assembled_...` files need supports all over, and the slicer still warns of overhangs. They are not meant for a good print.
+- For another car: `python3 plates/make_plates.py metroliner` or `metroliner_rebuilt` rebuilds a project from the STLs.
+
+### Putting it together
+As the Amfleet, with these differences:
+- **The blind end** is the front of the interior, where the restrooms are, and the end of the chassis with the step wells. The cab is at the other end.
+- **The trucks** are both the same and fit either way. Snap the wheels in before you put the trucks on. The screws of `wheels_hollow` clear the outer frame.
+- **The pantograph:** glue the deck onto the two pins on the roof at the blind end, then set the frame on the four insulators. It is fixed in the folded position.
+
+![General Steel truck of the Metroliner](docs/metroliner_truck.jpg)
+
+![Interiors, from the back: as built and rebuilt](docs/metroliner_interior.jpg)
+
+### Decals and paint
+![Every Metroliner scheme; right sides at the left, left sides at the right](docs/metroliner_liveries.jpg)
+
+One PDF for each scheme, everything for a **pair** of cars with spares. The pages are the same as the Amfleet's: clear film, white film, where each one goes, and paint.
+
+| Scheme | When | Version | Cars |
+|---|---|---|---|
+| Pennsylvania, with keystones | 1968 | as built | [800 and 826](decals/Metroliner_Pennsylvania_800_826.pdf) |
+| Penn Central | from 1969 | as built | [803 and 801](decals/Metroliner_Penn_Central_803_801.pdf) |
+| Amtrak, the old stripes with arrow plates | from about 1972 | as built | [815 and 813](decals/Metroliner_Amtrak_arrow_815_813.pdf) |
+| Amtrak Phase I | from 1972 | as built | [809 and 826](decals/Metroliner_Amtrak_phase_I_809_826.pdf) |
+| Amtrak Phase II | from 1979 | rebuilt | [823 and 824](decals/Metroliner_Amtrak_phase_II_rebuilt_823_824.pdf) |
+
+For other cars: `python3 decals/metroliner.py amtrak2 814 822` (prr, pc, arrow, amtrak1, or amtrak2; two numbers). Coaches 806, 810, 811, 814 to 818, and 821 to 830 were rebuilt.
+
+### How accurate it is
+- **Measured in photos** with the camera solved for, as on the Amfleet: the nose, the windows and doors, the housing on the roof, and the equipment along both sides. Right side after 817, left after 826, and rebuilt after 880 and 856.
+- **Trucks** follow two reports for the Federal Railroad Administration, of 1973 and 1980. The real ones carry the axles in the outer frame. Here an inner frame like the Amfleet's does, so that both cars take the same wheels.
+- **What the boxes under the floor hold is mostly not known.** The reports name only the main transformer. `docs/metroliner_chassis_labels.pdf` shows every part and how certain it is; `python3 docs/metroliner_labels.py` redraws it.
+- **The right side of a rebuilt car** was not seen well enough to measure. It is taken to be as built.
+- **The interior is partly a guess.** The numbers of seats are published, but no floor plan was found: the places of the restrooms, lockers, and baggage racks, and the cab's equipment, are assumptions.
+- **Left out:** the later test housings of 815, 816, 862, and 867, the changes of the 1980s for cars pulled by locomotives, and hoses and cables at the ends.
+
+See [RESEARCH.md](RESEARCH.md#the-metroliner) for the details and sources.
+
 ## Rebuilding
 
-    python3 tools/build.py                  # all STLs and all checks, 2 to 3 minutes on 24 cores
+    python3 tools/build.py                  # all STLs and all checks, 7 to 8 minutes on 24 cores
+    python3 tools/build.py --amfleet        # only the Amfleets, 2 to 3 minutes; --metroliner: only the Metroliner, 4 to 5
     python3 tools/build.py shell_short      # one part
     python3 tools/build.py --checks         # only the fit checks
 
 It needs OpenSCAD, NumPy, and SciPy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives
   a second opinion if it is installed. Parts must fit the bed, and the assembled cars must have the published size.
-- **Fit, for all three cars:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed (glued, and
+- **Fit, for all cars:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed (glued, and
   screwed with the heads in place) and bought wheels. Axles turn freely in the trucks and fit the recesses in the wheels. Screws with 5 mm heads reach their seats.
 - **Interior halves:** together they are exactly the whole tray.
-- **Controls:** eight cases that must collide, to show that the checks can fail.
+- **Controls:** cases that must collide, eight for the Amfleets and three for the Metroliner, to show that the checks can fail.
 
 `python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals. It needs Blender, OpenSCAD, and pycairo, and for the family photo also the
 [M3](https://github.com/jsoltren/lirr_mnr_m3) and [R46](https://github.com/jsoltren/nyc_subway_r46) projects in `../lirr_m3` and `../r46`, or the folders `$M3` and `$R46`.
-It takes about 7 minutes and renders on the CPU unless you add `--gpu`; `--draft` takes about 1 minute.
+It renders on the CPU unless you add `--gpu`. All of them take 10 minutes or more; `--draft` is much quicker, and so is naming only the pictures you want.
 
 ## Accuracy
 See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
@@ -249,6 +332,6 @@ See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
 ## License
 - **Models and documents** (`stl/`, `docs/`, the PDFs, README, and RESEARCH): CC BY 4.0, see `LICENSE`.
 - **Exception:** the report DOT/FRA/ORD-96/01 in `docs/` is a publication of the US Department of Transportation, released to the public. It is not ours to license.
-- **Code** (`amfleet.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
-- **Not covered:** Amtrak's name, logos, and service names are trademarks of the National Railroad Passenger Corporation. The decals are for your own models. This project is not connected
-  with or endorsed by Amtrak.
+- **Code** (`amfleet.scad`, `metroliner.scad`, and the Python scripts): MIT, see `LICENSE-CODE`.
+- **Not covered:** Amtrak's name, logos, and service names are trademarks of the National Railroad Passenger Corporation, and the marks of the Pennsylvania Railroad and Penn Central belong to their owners. The decals are for
+  your own models. This project is not connected with or endorsed by any of them.
