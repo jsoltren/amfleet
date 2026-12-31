@@ -435,9 +435,10 @@ rows  = long ? 15 : 21;
 aisle = 13.5;                        // half width between the restrooms
 x_blk = 47.5;                        // partition between vestibule and seats
 module at_floor(x=0) translate([s(x),0,zf]) children();
-// Seat in section: depth out from the back, height. h: top of the back. Long-distance seats have a leg rest, half up
+// Seat in section: depth out from the back, height. h: top of the back. Long-distance seats have a leg rest, half up; the base
+// reaches out to it at 45 degrees, because its lower edge would start in midair
 function seat_p(h, r=0) = concat([[0,0],[0,h-r],[4.4-r,h-r],[5.6-r,h-7],[4.8-r,h-9],[7-r,18-r],[24,18.5-r],[27-r,17]],
-  long ? [[32-r,8],[30.5-r,6.5],[25-r,12.5]] : [[27-r,13]], [[21-r,7],[21-r,0]]) * s(1);
+  long ? [[32-r,8],[30.5-r,6.5],[24-r,0]] : [[27-r,13],[21-r,7],[21-r,0]]) * s(1);
 // Two seats side by side from the wall, back at x. skip: leaves out that many at the wall
 module bench(x, k, skip=0, n=2) at_floor(x) side(k) translate([0,yw,0]) rotate([90,0,0]) {
   for (i=[skip:n-1]) {

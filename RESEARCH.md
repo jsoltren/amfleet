@@ -89,7 +89,7 @@ places on the Amfleet I and within 3" on the Amfleet II. The booklet [6] says th
 | Restrooms at the front (I) | x 47-100", both sides | G for the size; photos [P20] [P21] for what is in them |
 | Restrooms at the front (II) | left x 47-143", right 47-111", then luggage shelves to 133" | plan [30] |
 | Baggage racks, closets at the rear | | II: plan [30]; I: G |
-| Seats | 18.5" wide, solid underneath | G, by eye from [P15] to [P19] |
+| Seats | 18.5" wide, solid underneath; on the Amfleet II out to the leg rests | G, by eye from [P15] to [P19] |
 | Overhead racks | 11" deep, 45 degrees | simplified to print without supports |
 | Ceiling, the real one | flat panel in the middle, 60" wide at 134.5"; coved sides down to the racks; two light strips along the car, 25-28.5" from the center line | by eye from [P15] to [P19] |
 | Ceiling over the vestibules | flat, at 129", 45.5" from each end | G |
@@ -159,7 +159,7 @@ Dates: [3], which cites Amtrak's own guide of 2019 [11]. The names Phase IVb and
 - **Not checked:** a real print of anything, the grip of the axle clips, bought wheelsets, coupler height, and coupled cars on curves.
 
 ## One plate per car
-`plates/Amfleet_plates.3mf`, written by `plates/make_plates.py`, after the M3's. Checked by slicing all three plates with Bambu Studio 2.9.2 from the command line, without warnings, and measuring the G-code.
+`plates/Amfleet_plates.3mf`, written by `plates/make_plates.py`, after the M3's. Checked by slicing all three plates with Bambu Studio 2.9.2 from the command line, without slicing warnings, and measuring the G-code.
 Not checked: opening the project in the program's window, and a print of it.
 
 **The ceiling** was simplified as on the M3, so that a single line of supports is enough. Both heights stay. What changed:
@@ -183,6 +183,9 @@ The Amfleet I coach's plate, all with the 0.12 mm profile:
 - **The type must be "tree (manual)."** With "tree (auto)" the slicer supports far more than it has to, as on the M3.
 - A second opinion, `tools/check_gcode.py` of the [M3](https://github.com/jsoltren/lirr_mnr_m3), finds six lines over 10 mm in the ceiling, up to 11.6 mm. It also lists lines up to 17.2 mm that lean out along the walls, under the
   ledges and over the windows. The M3's own plate has longer ones of both kinds.
+- **Bambu Studio's slicing warnings are not in the sliced file.** From the command line they show only with `--debug 2`, as "slicing warnings" (found on the M3). The first version of these plates, checked without that, had one:
+  "floating regions" in both halves of the Amfleet II's interior. The lower edges of its leg rests started in midair. Now the base of each seat reaches out to the leg rest at 45 degrees. The parts that are on no plate,
+  `truck_metal`, `wheels`, and `wheels_metal`, were sliced the same way and give no warnings.
 - The reasons for this shape of ceiling and for these supports are in the M3's RESEARCH.md, "Lessons for the next car."
 - The step wells of the chassis stick out 1.5 mm from its floor, so they are marked for supports too: about 0.4 g. The shell has about 9 g.
 - New interiors fit the old shells, but the old interiors do not fit the new shells: checked for all three cars.

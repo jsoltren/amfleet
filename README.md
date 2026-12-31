@@ -111,6 +111,7 @@ One car, all printed this way, is about 10 hours and 140 to 150 g.
   With no supports at all it would bridge 21 to 25 mm. The luggage racks need none.
 - **The chassis needs only a few,** at its corners, under the ledges of the step wells. Any marks they leave do not show.
 - **Shells and interiors from before this change** (the commit "Add build plates") had another ceiling, which needed far more support. The new interiors fit the old shells, but the old interiors do not fit the new shells.
+  The Amfleet II's interiors from before the commit "Fix the leg rests" should not be printed: the leg rests started in midair.
 - If the axles fall out of the trucks, raise `clip_grip` in `amfleet.scad` by 0.04 at a time; if they are hard to push in, lower it. It does not change how freely they turn.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
