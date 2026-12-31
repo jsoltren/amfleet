@@ -1,16 +1,17 @@
-// Amtrak Amfleet I and Amfleet II coaches (Budd, 1975-77 and 1980-83).
+// Amtrak Amfleet I and Amfleet II coaches and an Amfleet I cafe car (Budd, 1975-77 and 1980-83).
 // Parametric HO model for 3D printing, made for a 0.4 mm nozzle. Output is in millimeters.
 //
 // Prototype dimensions are in INCHES and pass through s().
 // Mechanical things (walls, clearances, screws) are in real MILLIMETERS.
 //
 // Axes: X along the car, Y across, Z up from top of rail. X = 0 is the end wall at the restroom end: the end with the group of four
-// windows. The other group has five. The body itself has that arrangement, so it is the same in every car.
+// windows. The other group has five. The body itself has that arrangement. The cafe car is the same body as the Amfleet I coach without the two
+// windows in the middle, where the snack bar is: groups of three and four.
 // Short distance = Amfleet I: a vestibule at both ends, windows 18 in high. Long distance = Amfleet II: one vestibule, at X = 0,
 // and windows 22 in high. Trucks and wheels are the same.
 
 /* [What to render] */
-part = "assembly_short"; // [assembly_short, assembly_long, assembled_short, assembled_long, shell_short, shell_long, chassis_short, chassis_long, interior_short_front_restroom, interior_short_front_plain, interior_short_rear, interior_long_front_restroom, interior_long_front_plain, interior_long_rear, truck, wheels, wheels_hollow, truck_metal, wheels_metal]
+part = "assembly_short"; // [assembly_short, assembly_long, assembly_cafe, assembled_short, assembled_long, assembled_cafe, shell_short, shell_long, shell_cafe, chassis_short, chassis_long, chassis_cafe, interior_short_front, interior_short_rear, interior_long_front, interior_long_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_hollow, wheels_metal]
 
 /* [Printing] */
 scale_ratio = 87.1;
@@ -41,7 +42,7 @@ function s(in) = in * 25.4 / scale_ratio;
 function s_in(mm) = mm * scale_ratio / 25.4;
 function has(a, w) = len([for (i=[0:1:len(a)-len(w)]) if ([for (j=[0:len(w)-1]) a[i+j]] == [for (c=w) c]) 1]) > 0;
 long = has(part, "long");                    // Amfleet II
-lav  = !has(part, "plain");                  // with restrooms
+cafe = has(part, "cafe");                    // Amfleet I cafe car, the "Full Dinette" 43344 to 43397
 
 // ---- Prototype dimensions (inches) ----
 // [W] = published, [D] = report DOT/FRA/ORD-96/01, [M] = measured from photographs, [S] = simplified for printing. See RESEARCH.md.
@@ -53,7 +54,8 @@ z_sill  = 43;      // bottom of the side; the step wells below it are on the cha
 truck_c = 714;     // 59' 6"                                          [W]
 wheelb  = 102;     // 8' 6"                                           [W]
 trucks  = [(Lb-truck_c)/2, (Lb+truck_c)/2];                        // [M]
-win_x   = [188, 268, 348, 428, 530, 610, 690, 770, 850];           // window centers  [M]
+win_all = [188, 268, 348, 428, 530, 610, 690, 770, 850];           // window centers  [M]
+win_x   = [for (x=win_all) if (!cafe || x<400 || x>560) x];        // the cafe car has no windows at the snack bar  [M]
 win_w   = 65.9;                                                    // over the frame: 64 in of glass  [W][M]
 win_z   = long ? [83, 107.5] : [85.4, 105];                        // over the frame: 22 or 18 in of glass  [W][M]
 door_x  = 21.5;  door_w = 28;  door_t = 126;                       // vestibule doors, from the end; top  [M]
@@ -144,7 +146,7 @@ module trim() {
       along(trim_x) trims_2d();
       along([3,Lb-3]) roof_2d();
     }
-    both_sides() { for (i=door_ends) at_end2(i) offset(s(2.5)) door_2d(); rbox(462, 497, 57.5, 67.5, .5); if (!long) signs_2d(1.2); }
+    both_sides() { for (i=door_ends) at_end2(i) offset(s(2.5)) door_2d(); rbox(462, 497, 57.5, 67.5, .5); if (!long) signs_2d(1.2); if (cafe) boards_2d(1.2); }
   }
   intersection() {
     body(relief);
@@ -155,17 +157,20 @@ module trim() {
         for (i=door_ends) at_end2(i) { offset(line) door_2d(); translate([s(41.5)-line/2,s(z_sill)]) square([line,s(door_t+3-z_sill)]); }
         rbox(463, 496, 58.5, 66.5, .5);                                                             // number board
         if (!long) signs_2d();
+        if (cafe) boards_2d();
       }
       both_ends() translate([-5,-s(27),s(145)]) cube([5+s(98),s(54),20]);                           // smooth hood over the ends of the roof
     }
   }
   intersection() {                                                                                  // air intakes on the roof shoulders
     body(.6);
-    both_ends() for (x=[71,111], k=[-1,1]) side(k) translate([s(x-6.5),s(40),s(133.8)]) cube([s(13),20,s(9.4)]);
+    for (x=intakes, k=[-1,1]) side(k) translate([s(x-6.5),s(40),s(133.8)]) cube([s(13),20,s(9.4)]);
   }
 }
+intakes = concat([71,111,Lb-111,Lb-71], cafe ? [474] : []);                                          // the cafe car has one more on each side, at the galley  [M]
 module at_end2(i) if (i==0) children(); else translate([s(Lb),0]) mirror([1,0]) children();
 module signs_2d(g=0) for (i=door_ends) at_end2(i) offset(delta=s(g)) rbox(50.4, 70.9, 114.6, 122.9, .5);     // train name sign
+module boards_2d(g=0) for (i=[0,1]) at_end2(i) offset(delta=s(g)) rbox(72.3, 121.5, 115.4, 122.4, .3);       // FOOD SERVICE CAR, beside it  [M]
 module sign_glass_2d() if (long) rbox(98, 113, 93.2, 98.6, 2.6); else for (i=[0,1]) at_end2(i) rbox(53, 68.2, 115.9, 121.6, 2.6);
 // Flat end wall in the open end of the body, with the frame of the diaphragm around the end door
 module end_cut() difference() {                                                                     // leaves the middle flush with the end of the car
@@ -190,7 +195,7 @@ module end_trim() {
 module mounts() {
   intersection() {                                         // the ledges stand out .7 mm, so they print without supports
     difference() { along_mm([x_in-.3,s(Lb)-x_in+.3]) sec(-wall+.3, zf); translate([-5,-14.85,0]) cube([400,29.7,100]); }
-    for (x=win_x) inch([x-30,x+30], [-70,70], [z_floor,z_floor+3.5]);
+    for (x=win_all) inch([x-30,x+30], [-70,70], [z_floor,z_floor+3.5]);
   }
   intersection() {
     along_mm([x_in-.3,s(Lb)-x_in+.3]) sec(-wall+.3, zf);
@@ -222,11 +227,11 @@ module lights() {
 // Luggage rack in section (out, up). The real ones are about 20 in deep and nearly flat; these reach 11 in out and rise 45 degrees, so that they
 // print without supports
 module rack_2d() scale(s(1)) polygon([[58,111.5],[56.5,111.5],[45,123],[44,123],[44,126],[46,126],[46.4,124.5],[58,119]]);
-rack_x = long ? [152, Lb-60] : [104, Lb-82];
-fins   = [for (x=[win_x[0]+40:80:rack_x[1]-10]) x];
+rack_x = long ? [[152, Lb-60]] : cafe ? [[148, 383], [575, 888]] : [[104, Lb-82]];                       // none over the snack bar
+fins   = cafe ? [228, 308, 650, 730, 810] : [for (x=[win_x[0]+40:80:rack_x[0][1]-10]) x];
 module fin_2d() scale(s(1)) polygon([[58,115],[50,122],[46.6,124.4],[46.6,131],[48.5,134],[58,134]]);
 module racks() for (k=[-1,1]) side(k) {
-  along(rack_x) rack_2d();
+  for (x=rack_x) along(x) rack_2d();
   for (x=fins) along([x-1.4,x+1.4]) fin_2d();                                                       // dividers
 }
 module ceiling() intersection() {
@@ -248,7 +253,7 @@ module shell() difference() {
         along_mm([-5,.35]) ring(line) end_door_2d();
       }
       difference() {                                                                                // mesh of the air intakes
-        both_ends() for (x=[71,111], j=[-1.5:1.5]) translate([s(x)+j*.8-.2,-30,s(135)]) cube([.4,60,s(7)]);
+        for (x=intakes, j=[-1.5:1.5]) translate([s(x)+j*.8-.2,-30,s(135)]) cube([.4,60,s(7)]);
         body(.15);
       }
     }
@@ -271,7 +276,8 @@ module shell() difference() {
 
 // ================= Chassis =================
 // Underfloor equipment. k = -1 is the side that has X = 0 at its left, seen from outside: measured on Amfleet II 25003, and again on Amfleet I 21020.
-// k = 1 was measured on Amfleet I 82611; the Amfleet II is taken to be the same there. docs/chassis_labels.pdf names each part.
+// k = 1 was measured on Amfleet I 82611; the Amfleet II is taken to be the same there. The cafe car: k = -1 on 43391, k = 1 on 43377.
+// docs/chassis_labels.pdf names each part.
 module ebox(k, x, y, z0, z1=z_cbi+.5) side(k) inch(x, y, [z0,z1]);
 module cabinet(k, x, zb, n=1, latch=true) {
   ebox(k, x, [18,48], zb);
@@ -297,7 +303,32 @@ module tank(k, x, y, z, d) side(k) {
 }
 module bar(a, b, w=1.1) hull() for (p=[a,b]) translate(p*s(1)) cube(w, center=true);
 module pipe(k, x, y, z, d) side(k) hull() { translate([s(x[0]),s(y),s(z)]) rotate([0,90,0]) cylinder(d=s(d), h=s(x[1]-x[0]), $fn=16); inch(x, [y-d*.35,y+d*.35], [z,z_cbi+.5]); }
+module louvers(k, x, zb) {
+  ebox(k, x, [18,47], zb);
+  for (z=[zb+3:4:38]) ebox(k, [x[0]+3,x[1]-3], [46,48.8], z, z+2);
+}
 module equipment() {
+  if (cafe) equipment_cafe(); else equipment_coach();
+  // k = -1, the same on all
+  cabinet(-1, [426,481], 21, latch=false);  cabinet(-1, [508,564], 21, latch=false);                // battery boxes
+  cabinet(-1, [571,608], 20);
+  cabinet(-1, [623,641], 23, latch=false);
+  compressor(-1, [665,721], 18);
+  ebox(-1, [721,744], [30,46], 21, 27);  ebox(-1, [721,744], [30,40], 25);
+  cabinet(-1, [743,768], 21);
+  pipe(-1, [246,427], 30, 36, 4);
+  inch([250,742], [-7,7], [31,z_cbi+.5]);                                                           // center spine: not on the real car, stiffens the floor
+}
+module equipment_cafe() {
+  tank(1, [312,383], 40, 31, 15);
+  louvers(1, [439,486], 19.5);  louvers(1, [514,560], 19.5);                                        // perhaps for the refrigerators
+  cabinet(1, [569,607], 16);
+  cabinet(-1, [222,249], 18);
+  ebox(-1, [249,272], [30,46], 16, 24);  ebox(-1, [249,272], [30,40], 22);
+  compressor(-1, [272,330], 16);
+  ebox(-1, [346,361], [34,46], 25);                                                                 // air valves
+}
+module equipment_coach() {
   // k = 1, from the restroom end
   cabinet(1, [222,249], 18);
   ebox(1, [249,271], [30,46], 16, 24);  ebox(1, [249,271], [30,40], 22);                            // duct to the compressor
@@ -311,14 +342,6 @@ module equipment() {
   cabinet(-1, [221,247], 21);
   if (long) side(-1) hull() { inch([307,376], [16,48], [21,z_cbi+.5]); inch([307,389], [16,48], [34,z_cbi+.5]); }      // tank with a slanted end, only on Amfleet II
   if (long) for (x=[312,336,360]) ebox(-1, [x,x+2], [47,49.2], 22);
-  cabinet(-1, [426,481], 21, latch=false);  cabinet(-1, [508,564], 21, latch=false);                // battery boxes
-  cabinet(-1, [571,608], 20);
-  cabinet(-1, [623,641], 23, latch=false);
-  compressor(-1, [665,721], 18);
-  ebox(-1, [721,744], [30,46], 21, 27);  ebox(-1, [721,744], [30,40], 25);
-  cabinet(-1, [743,768], 21);
-  pipe(-1, [246,427], 30, 36, 4);
-  inch([250,742], [-7,7], [31,z_cbi+.5]);                                                           // center spine: not on the real car, stiffens the floor
 }
 // What hangs from the body at each truck. On the Pioneer III truck the bolster stays square to the body, held by the anchor rods, and the frame turns
 // under it. So the bolster with its springs, the rods and their brackets are part of the chassis here.
@@ -405,13 +428,12 @@ module chassis() difference() {
 
 // ================= Interior =================
 // One drop-in tray, printed flat on its floor without supports, in two halves. Heights h are inches above the floor.
-// The rear half is the same with and without restrooms.
 yw   = 14.6;                         // half width of the tray, mm: clears the shell's ledges
 i_fl = .6;                           // floor, mm
 part_t = .85;                        // partitions, mm: two lines of a 0.4 nozzle
 sw   = 18.5;                         // seat width, inches
-pitch = long ? 51 : 39;              // from seat back to seat back
-row0  = long ? 152 : 104;            // back of the first row behind the restrooms
+pitch = long ? 49.85 : 39;           // from seat back to seat back. Amfleet II: rows and rooms after a floor plan, RESEARCH.md
+row0  = long ? 177 : 104;            // back of the first row behind the restrooms
 rows  = long ? 15 : 21;
 aisle = 13.5;                        // half width between the restrooms
 x_blk = 47.5;                        // partition between vestibule and seats
@@ -431,7 +453,7 @@ module bench(x, k, skip=0, n=2) at_floor(x) side(k) translate([0,yw,0]) rotate([
 module under_ceiling() difference() {
   along_mm([x_in+.35,s(Lb)-x_in-.35]) sec(-wall-.35, zf);
   above(-.4);  above_flat(-.4);
-  for (k=[-1,1]) side(k) along([rack_x[0]-1.2,rack_x[1]+1.2]) hull() { offset(delta=.35) rack_2d(); translate([0,20]) offset(delta=.35) rack_2d(); }
+  for (x=rack_x, k=[-1,1]) side(k) along([x[0]-1.2,x[1]+1.2]) hull() { offset(delta=.35) rack_2d(); translate([0,20]) offset(delta=.35) rack_2d(); }
 }
 module cross_wall(x, y0) for (k=[-1,1]) at_floor(x) side(k) {
   translate([-part_t/2,s(y0),0]) cube([part_t,yw-s(y0),40]);
@@ -461,34 +483,74 @@ module baggage(k, x) at_floor() side(k) difference() {                          
   translate([s(x[0]),s(aisle+1),0]) cube([s(x[1]-x[0]),yw-s(aisle+1),s(58)]);
   for (z=[4,31]) translate([0,0,s(z)]) rotate([90,0,90]) translate([0,0,s(x[0]+2.5)]) linear_extrude(s(x[1]-x[0]-5)) polygon([[0,0],[s(aisle+14),0],[s(aisle+14),s(8)],[s(aisle+1),s(23)],[0,s(23)]]);
 }
-module furniture(lav=lav) {
+module furniture() {
   cross_wall(x_blk, 14.5);
   cross_wall(Lb-x_blk, 14.5);
-  for (i=[0:rows-1], k=[-1,1]) bench(row0+i*pitch, k, n=(long && i==0 && k==1 && lav) ? 1 : 2);     // Amfleet II: a single seat, with room for a wheelchair beside it
-  x1 = row0 - 4;
-  if (lav) {
-    for (k=[-1,1]) restroom(k, [x_blk, long ? 99 : x1]);
-    if (long) { closet(-1, [99,x1]); closet(1, [99,x1-26]); }                                       // dressing room; closet
-  } else {
-    n = floor((row0-x_blk-1)/pitch);
-    for (i=[1:n], k=[-1,1]) bench(row0-i*pitch, k);
-    if (!long) baggage(1, [x_blk,row0-pitch-1]);
-  }
+  if (cafe) furniture_cafe(); else furniture_coach();
+}
+module furniture_coach() {
+  for (i=[0:rows-1], k=[-1,1]) bench(row0+i*pitch, k, n=(long && i==0 && k==1) ? 1 : 2);            // Amfleet II: a single seat, with room for a wheelchair beside it
+  if (long) { restroom(-1, [x_blk,143]);  restroom(1, [x_blk,111]);  baggage(1, [113,133]); }
+  else for (k=[-1,1]) restroom(k, [x_blk,row0-4]);
   xr = row0 + (rows-1)*pitch + (long ? 34 : 29);                                                    // behind the last row
   if (long) { for (k=[-1,1]) closet(k, [Lb-x_blk,Lb-9]);  baggage(1, [xr+2,Lb-x_blk]);  baggage(-1, [xr+2,Lb-x_blk]); }
   else baggage(-1, [xr+2,Lb-x_blk]);
 }
+// ---- Cafe car, after the floor plan of a lounge car and photos of the snack bar (RESEARCH.md). One booth at each window
+bar_x = [387.5, 570.5];              // walls at the ends of the snack bar
+module booth(x, k) {                                                                                // two benches for two, face to face, and a table
+  for (m=[0,1]) at_floor(x) mirror([m,0,0]) side(k) translate([0,yw,0]) rotate([90,0,0]) for (g=[0,.25]) {
+    translate([0,0,g]) linear_extrude(2*s(sw)-2*g) translate([-s(37.5),0]) polygon(booth_p(g>0 ? 0 : 1.1));
+    if (g==0) for (z=[0,2*s(sw)-.5]) translate([0,0,z]) linear_extrude(.5) translate([-s(37.5),0]) polygon(booth_p(0));
+  }
+  at_floor(x) side(k) translate([0,yw,0]) rotate([90,0,0]) linear_extrude(2*s(sw)+.4) scale(s(1))   // the leg widens to the top at 45 degrees, to print without supports
+    polygon([[-2,0],[2,0],[2,16.5],[13,27.5],[13,29.5],[-13,29.5],[-13,27.5],[-2,16.5]]);
+}
+function booth_p(r) = [[0,0],[0,40-r],[3.5,40-r],[5-r,33],[6.5-r,18.5-r],[22,19-r],[24.5-r,17.5],[24.5-r,14],[20,8],[20,0]] * s(1);
+module ring_wall(t) difference() { children(); offset(delta=-t) children(); }
+module snack_bar() at_floor() {
+  a = bar_x[0]+1;  b = bar_x[1]-6.5;                                                                // up to where the halves of the tray meet
+  // back wall: counter, and cupboards over it
+  translate([s(a),0,0]) rotate([90,0,90]) linear_extrude(s(b-a)) polygon([[yw,0],[s(31),0],[s(31),s(36)],[s(47),s(36)],[s(47),s(53)],[s(41),s(59)],[s(41),40],[yw,40]]);
+  for (i=[0:8]) {
+    translate([s(a+26+i*14),s(31)-.3,s(4)]) cube([s(12.5),1,s(28)]);                                // doors
+    if (i<8) translate([s(a+30+i*15),s(41)-.3,s(60.5)]) cube([s(13.5),1,s(14)]);
+  }
+  for (x=[[a,a+23],[b-21,b]]) {                                                                     // tall cupboards at the ends, with an oven
+    difference() {
+      translate([s(x[0]),s(17),0]) cube([s(x[1]-x[0]),yw-s(17),40]);
+      translate([s(x[0]+3),s(17)-1,s(41)]) cube([s(x[1]-x[0]-6),1.5,s(13)]);
+      for (z=[37,58]) translate([s(x[0]),s(17)-1,s(z)]) cube([s(x[1]-x[0]),1.35,.45]);
+    }
+  }
+  // front counter: it bends back to the cupboards at both ends
+  front = [[a+12,17.5],[a+37,-11],[b-27,-11],[b-10,17.5]] * s(1);
+  difference() {
+    linear_extrude(s(42)) polygon(concat(front, [[b-18,17.5],[b-32,5],[a+42,5],[a+21,17.5]] * s(1)));
+    for (x=[a+60,b-55]) translate([s(x),s(-12),-1]) cube([.45,.65,30]);                             // joints in the front
+  }
+  translate([s(a+70),s(-9),0]) cube([s(16),s(12),s(47)]);                                           // register
+  side(-1) translate([s(a+44),yw-s(16),0]) difference() { cube([s(38),s(16)+1,s(36)]); translate([s(18.2),-1,-1]) cube([.45,1.35,30]); for (x=[9,29]) translate([s(x),s(8),s(36)-.6]) cylinder(d=s(8), h=2, $fn=24); }     // trash
+}
+module furniture_cafe() {
+  for (x=win_x, k=[-1,1]) booth(x, k);
+  for (x=bar_x) cross_wall(x, 15);
+  snack_bar();
+  restroom(-1, [x_blk,144]);
+  closet(1, [x_blk,144]);                                                                           // storage
+  closet(1, [892,Lb-x_blk]);  baggage(-1, [892,Lb-x_blk]);
+}
 module tray2d(g=0) intersection() { plan(.4); translate([-5,-yw-g]) square([400,2*(yw+g)]); }
-module interior(lav=lav) difference() {
+module interior() difference() {
   union() {
-    intersection() { furniture(lav); under_ceiling(); linear_extrude(100) tray2d(e); }
+    intersection() { furniture(); under_ceiling(); linear_extrude(100) tray2d(e); }
     translate([0,0,zf]) linear_extrude(i_fl) tray2d();
   }
   both_ends() for (k=[-1,1]) side(k) translate([s(door_x)-boss[0]/2-.4,boss[1]-.4,zf-1]) cube([boss[0]+.8,10,boss[2]+20]);   // screw blocks
   for (x=x_coup) translate([x,0,zf-1]) cylinder(d=2.6, h=2.6);                                      // coupler screws
 }
-// Cut square across, in the leg room between two rows. Only the floor crosses there
-x_half   = row0 + floor((Lb/2-row0)/pitch)*pitch - (long ? 8.5 : 6);
+// Cut square across, in the leg room between two rows, or beside the rear wall of the snack bar. Only the floor crosses there
+x_half   = cafe ? bar_x[1]-4.5 : row0 + floor((Lb/2-row0)/pitch)*pitch - (long ? 8.5 : 6);
 half_gap = 0;                                                // for a control in the checks
 module half(front) intersection() {
   children();
@@ -628,10 +690,10 @@ module tip_sweep() for (t=trucks, i=[-1,1], k=[-1,1]) translate([s(t),0,0]) for 
 // tools/build.py works the big parts out once, saves them exactly (nef3) in the folder pre, and reuses them for everything else.
 // fresh: a part to work out again all the same, for the controls that change its size
 pre = "";  fresh = "";
-car = long ? "long" : "short";
+car = cafe ? "cafe" : long ? "long" : "short";
 module the_shell()   if (pre=="" || fresh=="shell") shell(); else import(str(pre, "/shell_", car, ".nef3"));
 module the_chassis() if (pre=="" || fresh=="chassis") chassis(); else import(str(pre, "/chassis_", car, ".nef3"));
-module the_interior(lav=lav) if (pre=="" || fresh=="interior") interior(lav); else import(str(pre, "/interior_", car, lav ? "_restroom" : "_plain", ".nef3"));
+module the_interior() if (pre=="" || fresh=="interior") interior(); else import(str(pre, "/interior_", car, ".nef3"));
 module trucks_on(a=0) for (i=[0,1]) translate([s(trucks[i]),0,0]) rotate(a) children();
 module axles() for (i=[-1,1]) translate([i*xa,0,wheel_d/2]) children();
 module assembly() {
@@ -672,10 +734,7 @@ else if (is("wheels_metal"))  wheels_metal();                                   
 else if (is("check_chassis"))  intersection() { the_shell(); translate([0,0,-.02]) the_chassis(); }
 else if (is("check_insert"))   intersection() { the_shell(); for (z=[1,3]) translate([0,0,-z]) the_chassis(); }
 else if (is("check_interior")) touch() { translate([0,0,.02]) the_interior(); the_shell(); the_chassis(); }
-else if (is("check_halves"))   {                           // the halves make up the whole tray, no more and no less, with the rear half of the car with restrooms in both
-  difference() { the_interior(); half(true) the_interior(); half(false) the_interior(true); }
-  difference() { half(false) the_interior(true); the_interior(); }
-}
+else if (is("check_halves"))   difference() { the_interior(); half(true) the_interior(); half(false) the_interior(); }       // the halves make up the whole tray
 else if (is("check_lower"))    for (z=lower) intersection() { the_shell(); translate([0,0,-z]) the_interior(); }   // tray on its way up into the shell
 else if (is("check_swing"))    for (a=swing) touch() { trucks_on(a) the_running(); translate([0,0,.02]) the_chassis(); the_shell(); }
 else if (is("check_axles"))    intersection() {

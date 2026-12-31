@@ -42,11 +42,29 @@ PARTS = [
  ('L8', 721, 744, 21, -38, LIKELY, 'Duct to the compressor', '721-743, 21-25', ''),
  ('L9', 743, 768, 21, -36, UNKNOWN, 'Cabinet', '743-768, 21-42', ''),
 ]
-CARS = {'short': 'Amfleet I (short distance)', 'long': 'Amfleet II (long distance)'}
+# The cafe car, on a page of its own: from 43391 on the left and 43377 on the right
+CAFE = [
+ ('R1', 312, 383, 24, 40, SEEN, 'Air reservoir', '312-382, 25-38', '100 in nearer the restroom end than on the coach'),
+ ('R2', 439, 486, 20, 36, UNKNOWN, 'Louvered box', '439-486, 20-41', 'Perhaps for the refrigerators of the snack bar'),
+ ('R3', 514, 560, 20, 36, UNKNOWN, 'Louvered box', '514-563, 19-41', 'Same as R2'),
+ ('R4', 569, 607, 16, 36, UNKNOWN, 'Tall cabinet', '569-606, 16-42', ''),
+ ('L1', 222, 249, 18, -36, UNKNOWN, 'Tall cabinet', '225-250, 18-38', 'Moved 2 in, to match the coach'),
+ ('L2', 249, 272, 16, -38, LIKELY, 'Compressor duct', '', 'Hard to see in the photo; as on the coach'),
+ ('L3', 272, 330, 16, -36, LIKELY, 'Air conditioning compressor', '275-332, 16-36', 'Control box marked AMF'),
+ ('L4', 346, 361, 25, -40, LIKELY, 'Air valves', '349-359, 21-36', 'One plain block here'),
+ ('L5', 426, 481, 21, -36, LIKELY, 'Battery box', '426-484, 17-39', ''),
+ ('L6', 508, 564, 21, -36, LIKELY, 'Battery box', '510-567, 17-40', ''),
+ ('L7', 571, 608, 20, -36, UNKNOWN, 'Cabinet', '575-612, 16-40', ''),
+ ('L8', 623, 641, 23, -36, UNKNOWN, 'Small cabinet', '624-644, 22-40', ''),
+ ('L9', 665, 721, 18, -36, LIKELY, 'Air conditioning compressor', '665-720, 15-38', ''),
+ ('L10', 721, 744, 21, -38, LIKELY, 'Compressor duct', '', 'As on the coach'),
+ ('L11', 743, 768, 21, -36, UNKNOWN, 'Cabinet', '747-772, 18-39', ''),
+]
+CARS = {'short': 'Amfleet I (short distance)', 'long': 'Amfleet II (long distance)', 'cafe': 'Amfleet I cafe car'}
 
 
 def parts(car, side=''):
-    return [q for q in PARTS if q[0].startswith(side) and (car == 'long' or q[0][-1] != 't')]
+    return [q for q in (CAFE if car == 'cafe' else PARTS) if q[0].startswith(side) and (car == 'long' or q[0][-1] != 't')]
 
 
 # id, x, y, name, note, status, how far its badge is from the middle on the page (up: left side of the car)
@@ -56,7 +74,7 @@ STRUCT = [
  ('S3', 139, 0, 'Socket for the truck, and screw', 'Both trucks. M2 x 6; the truck turns in it', MODEL, -97),
  ('S4', 560, 0, 'Center spine', 'Stiffens the floor', MODEL, -97),
  ('S5', 44, -58, 'Step well and skirt', 'Below the vestibule doors: 4 on I, 2 on II', SEEN, -80),
- ('S6', 881, -53, 'Truck suspension, 4 sets', 'Named on page 4', SEEN, -80),
+ ('S6', 881, -53, 'Truck suspension, 4 sets', 'Named on page 6', SEEN, -80),
 ]
 # Suspension: name, status, point in the side view (inches from the truck center toward the end of the car, height), text place; the same from below
 GEAR_SIDE = [
@@ -224,7 +242,7 @@ def side_names(p, labels, edges, cy):
 
 
 def underside(c, car):
-    p = Page(c, f'{CARS[car]}: chassis seen from below', f'stl/chassis_{car}, restroom end at the left: the end with the group of four windows. Left and right are as you face that end.')
+    p = Page(c, f'{CARS[car]}: chassis seen from below', f'stl/chassis_{car}, restroom end at the left: the end with the group of {"three" if car == "cafe" else "four"} windows. Left and right are as you face that end.')
     k, ox, cy = 700 / L, 46, 215                          # points per inch
     p.image(view(chassis(f'chassis_{car}.stl'), (1, 0, 0), (0, -1, 0), (0, -64, L, 64), 3), ox, cy - 64 * k, 700)
     X = lambda x: ox + x * k
@@ -254,10 +272,16 @@ def underside(c, car):
     c.show_page()
 
 
-def sides(c):
-    p = Page(c, 'Underfloor equipment from each side', 'Amfleet II, without the trucks. Amfleet I has the same but for the tank. On the car, everything above the dashed line is behind the side.')
-    t = chassis('chassis_long.stl')
-    for side, head, base in (('L', 'Left side: restroom end to the left. Follows 25003, and 21020 agrees', 168), ('R', 'Right side: restroom end to the right. Follows 82611; not checked on an Amfleet II', 352)):
+SIDES = {'long': ('Underfloor equipment from each side', 'Amfleet II, without the trucks. Amfleet I has the same but for the tank. ',
+                  'Follows 25003, and 21020 agrees', 'Follows 82611; not checked on an Amfleet II'),
+         'cafe': ('Underfloor equipment of the cafe car from each side', 'Without the trucks. ', 'Follows 43391', 'Follows 43377. Dark beyond R4: there may be more')}
+
+
+def sides(c, car):
+    title, sub, left, right = SIDES[car]
+    p = Page(c, title, sub + 'On the car, everything above the dashed line is behind the side.')
+    t = chassis(f'chassis_{car}.stl')
+    for side, head, base in (('L', f'Left side: restroom end to the left. {left}', 168), ('R', f'Right side: restroom end to the right. {right}', 352)):
         x0, x1 = 196, 792
         k = 720 / (x1 - x0)
         sg = -1 if side == 'L' else 1
@@ -270,7 +294,29 @@ def sides(c):
         p.line([(36, Z(43)), (756, Z(43))], (.35, .35, .40))
         c.set_dash([])
         p.text(36, base - 40 * k - 10, head, 11, True)
-        p.names([(X((a + b) / 2), Z(zb + 3), n, name, st) for n, a, b, zb, y, st, name, *_ in parts('long', side)], base + 22, split=690)
+        p.names([(X((a + b) / 2), Z(zb + 3), n, name, st) for n, a, b, zb, y, st, name, *_ in parts(car, side)], base + 22, split=690)
+    p.key(592, (SEEN, LIKELY, UNKNOWN))
+    c.show_page()
+
+
+def evidence(c, title, items, right, left, notes):
+    p = Page(c, title, 'Inches from the restroom end and above the rail. Measured by solving for the camera from windows, wheels, and ends.')
+    y, cx = 74, (210, 290, 400)
+    for side, head, car in (('R', 'Right side', right), ('L', 'Left side', left)):
+        y += 8
+        for x, h in zip((36,) + cx, (head, 'Model, x', car, 'Note')):
+            p.text(x, y, h, 9, True)
+        for n, a, b, zb, _, st, name, seen, note in [q for q in items if q[0][0] == side]:
+            y += 14.5
+            p.badge(43, y - 2.8, n, COLOR[st], 6.8)
+            p.text(55, y, name, 8.6, color=COLOR[st])
+            for x, s_ in zip(cx, (f'{a}-{b}', seen, note)):
+                p.text(x, y, s_, 8.6, x == cx[0])
+        y += 16
+    y += 6
+    for s_ in notes:
+        p.text(36, y, s_, 8.2)
+        y += 12
     p.key(592, (SEEN, LIKELY, UNKNOWN))
     c.show_page()
 
@@ -279,11 +325,12 @@ def main():
     pdf = cairo.PDFSurface(os.path.join(HERE, 'chassis_labels.pdf'), PW, PH)
     pdf.set_metadata(cairo.PDFMetadata.TITLE, 'Amfleet chassis: what each part is')
     c = cairo.Context(pdf)
-    underside(c, 'short')                                      # pages 1 to 3
-    underside(c, 'long')
-    sides(c)
+    for car in CARS:                                           # pages 1 to 3
+        underside(c, car)
+    for car in SIDES:                                          # 4 and 5
+        sides(c, car)
 
-    # ---- page 4: suspension on the chassis
+    # ---- page 6: suspension on the chassis
     t = chassis('chassis_short.stl')
     p = Page(c, 'Truck suspension that belongs to the chassis', 'Truck at the restroom end, left side, without the truck itself. On the real car, too, the bolster stays square to the body while the frame turns under it.')
     tc, k, x0, x1 = TRUCKS[0], 4.2, 54, 224
@@ -305,7 +352,7 @@ def main():
     p.key(592, (SEEN, LIKELY, MODEL))
     c.show_page()
 
-    # ---- page 5: truck
+    # ---- page 7: truck
     tr = truck()
     p = Page(c, 'Budd Pioneer III truck', 'stl/truck, after the exploded view in DOT/FRA/ORD-96/01, page A1-4. One piece here, and simplified. All trucks are the same.')
     k, x0 = 4.4, -66
@@ -320,36 +367,21 @@ def main():
     p.text(ox, cy - 32 * k - 8, 'From above', 9, True)
     side_names(p, [(ox + (x - x0) * k, cy - y * k, name, st, m) for x, y, name, st, m in TRUCK_TOP], (ox - 26, ox + 132 * k + 40), cy)
     for i, s_ in enumerate(('The bearings are inside the wheels, so the wheels are in plain view. The real frame is two halves that can twist against each other: that is not modeled.',
-                            'The bolster, springs and anchor rods are on the chassis: see page 4.',
+                            'The bolster, springs and anchor rods are on the chassis: see page 6.',
                             'stl/truck_metal is the same but for smaller bearings, for bought wheelsets. Wheels are 36 in, as on the real car.')):
         p.text(36, 536 + i * 14, s_, 9)
     p.key(592, (SEEN, MODEL))
     c.show_page()
 
-    # ---- page 6: evidence
-    p = Page(c, 'How each part was checked', 'Inches from the restroom end and above the rail. Measured by solving for the camera from windows, wheels, and ends.')
-    y, cx = 74, (210, 290, 400)
-    for side, head, car in (('R', 'Right side', '82611, Amfleet I'), ('L', 'Left side', '25003, Amfleet II')):
-        y += 8
-        for x, h in zip((36,) + cx, (head, 'Model, x', car, 'Note')):
-            p.text(x, y, h, 9, True)
-        for n, a, b, zb, _, st, name, seen, note in [q for q in PARTS if q[0][0] == side]:
-            y += 14.5
-            p.badge(43, y - 2.8, n, COLOR[st], 6.8)
-            p.text(55, y, name, 8.6, color=COLOR[st])
-            for x, s_ in zip(cx, (f'{a}-{b}', seen, note)):
-                p.text(x, y, s_, 8.6, x == cx[0])
-        y += 16
-    y += 6
-    for s_ in ('The equipment was taken to hang about 48 in out from the middle. If it hangs farther in, its place along the car is off by some inches.',
-               'Amfleet I 21020, seen square from the side, has the same boxes on the left as Amfleet II 25003, but no tank.',
-               'No photo of the right side of an Amfleet II was measured: there the model copies the Amfleet I. Nor was any photo of the underside found, so how far across the boxes reach is a guess.',
-               'Photos: 82611 "Phase VII Amfleet I car on Amtrak Vermonter November 2025," 25003 "Amtrak Phase VII Amfleet II" (Wikimedia Commons); 21020 in "50 Years of Amfleet,"',
-               'Passenger Train Journal.'):
-        p.text(36, y, s_, 8.2)
-        y += 12
-    p.key(592, (SEEN, LIKELY, UNKNOWN))
-    c.show_page()
+    evidence(c, 'How each part was checked', PARTS, '82611, Amfleet I', '25003, Amfleet II', (
+        'The equipment was taken to hang about 48 in out from the middle. If it hangs farther in, its place along the car is off by some inches.',
+        'Amfleet I 21020, seen square from the side, has the same boxes on the left as Amfleet II 25003, but no tank.',
+        'No photo of the right side of an Amfleet II was measured: there the model copies the Amfleet I. Nor was any photo of the underside found, so how far across the boxes reach is a guess.',
+        'Photos: 82611 "Phase VII Amfleet I car on Amtrak Vermonter November 2025," 25003 "Amtrak Phase VII Amfleet II" (Wikimedia Commons); 21020 in "50 Years of Amfleet,"',
+        'Passenger Train Journal.'))
+    evidence(c, 'How each part of the cafe car was checked', CAFE, '43377', '43391', (
+        'The equipment was taken to hang about 50 in out from the middle. The batteries and all that is behind them are where the coaches have them, within 5 in.',
+        'Photos: 43377 "Amtrak Phase 7 Amfleet Cafe Car," 43391 "Amfleet I Cafe Car, labeled for Northeast Regional service" (Wikimedia Commons).'))
     pdf.finish()
 
 

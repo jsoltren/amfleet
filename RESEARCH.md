@@ -1,12 +1,12 @@
 # Amfleet research notes
 
-Findings behind `amfleet.scad`, 2026-12-30. Heights are above top of rail (ATR); lengths are from the end wall at the restroom end, the end with the group of four windows.
+Findings behind `amfleet.scad`, 2026-12-31. Heights are above top of rail (ATR); lengths are from the end wall at the restroom end: the end with the group of four windows on the coaches, and of three on the cafe car.
 Left and right are as you face that end. HO conversion: mm = inches x 25.4 / 87.1. Numbers in [brackets] are in the list of sources at the end.
 
 Confidence: **W** published figure, **D** the DOT report on trucks [5], **M** measured from photos, **G** guess or simplification.
 
 ## Main dimensions
-No dimensioned drawing or floor plan of an Amfleet was found.
+No dimensioned drawing of an Amfleet was found. There are floor plans without dimensions, [30].
 
 | Item | Prototype | From |
 |---|---|---|
@@ -32,10 +32,13 @@ and the ends of the car. Errors in the 3840-pixel pictures:
 |---|---|---|---|
 | [P1] | 82611, Amfleet I | 1.86 px | 7.3 px |
 | [P2] | 25003, Amfleet II | 1.88 px | 8.1 px |
+| [P29] | 43391, cafe car, left side; 4608 pixels wide | 2.9 px | 11.1 px |
+| [P24] | 43377, cafe car, right side; 4032 pixels wide | 3.2 px | 10.7 px |
 
 - The width was left free as a check: it came out at 125.2", against 126" published.
 - 21020 [4], seen square from the side, was fitted lengthwise only: 0.75 px rms. It has the same layout.
 - The body has the same windows and trucks in both cars. Only the height of the windows, the vestibules, and what hangs under the floor differ.
+- For the cafe car the windows of the coach were taken as known, and only the camera was solved for. All seven fit, so they are at the same places.
 
 ## The cars
 - **Order (W [1]):** 57 "non-powered Metroliner cars" on October 12, 1973, then 200, 35, and 200 more: 492 Amfleet I. Shown at Budd on June 19, 1975; first run on the Northeast Corridor on
@@ -56,28 +59,43 @@ and the ends of the car. Errors in the 3840-pixel pictures:
 | Left side, underfloor | no tank | large tank with a slanted end, x 307-389" |
 | Toilets | chemical flush | retention, W [1] |
 
-## Which end the restrooms are at (G, likely)
-The booklet [6] says one end has both. It does not say which end. The model puts them at the end with four windows because:
-- On 25003 and 82611 the wheelchair sign is at that end.
-- That end has the longer blank wall between the door and the first window on both types: 188" to the first window center, against 142" at the other end.
-- On the Amfleet II it is the only end with a vestibule. A rider's account in a forum, seen as a search summary, has restrooms, then a water fountain, then dressing rooms.
+## Which end the restrooms are at
+**The end with four windows, on both coaches.** The floor plans [30] draw the windows, in groups of four and five, and put both restrooms at the four. Scaled to 992", their windows are within about 9" of the measured
+places on the Amfleet I and within 3" on the Amfleet II. The booklet [6] says that one end has both, but not which end. The wheelchair signs on 25003 and 82611 are at that end too.
+
+## Floor plans [30]
+| Plan | What it shows | In the model |
+|---|---|---|
+| Amfleet I coach | the later version, with restrooms about 100" long and larger spaces for wheelchairs; 72 seats today [1] [32] | not used but for the restroom end. The model is the 84-seat car, as built |
+| Amfleet II coach | 59 seats: 15 rows on the left, 14 and a single seat on the right, about 50" apart, the first back at 177" | used for the rows and rooms |
+| "Amfleet/Horizon Cafe & Lounge Car" | snack bar at x 384-573" on the right, tables on both sides of it, a restroom on the left and dry storage on the right at the front | used for the cafe car. Its door in the side at the snack bar is not on any Amfleet I in the photos, so the plan is probably of an Amfleet II lounge |
+
+## Cafe car (Amfleet I)
+- **Which one:** the Full Dinette, 43344 to 43397 [1]: 24 seats at one end and 32 at the other, all at tables [32]. That is three and four booths on each side: one at each window. 46 were active in 2018 [32].
+- **Before that (W [1], [34]):** 54 Amcafes (20000 series) with a snack bar in the middle and 53 or 55 coach seats, 37 Amdinettes (20200 and 20750 series) with eight booths and 20 or 23 coach seats, and Amclubs. They were rebuilt and
+  renumbered many times. The Club-Dinette (48000 series) has business class seats, two and one, in place of the booths at the end with four windows [P35]. Not modeled.
+- **Windows (M):** those of the coach without the two at 428 and 530": the snack bar is behind the blank wall. The same on both sides, and on every cafe car in the photos [31].
+- **Roof (M):** one more vent on each side at x 474", at the snack bar.
+- **Sides (M):** a FOOD SERVICE CAR board at x 72-122" from each end, 115-122" ATR, next to the train name sign.
+- **Snack bar:** plan [30] for the outline, photos [P36] to [P39] for what is on it. Cupboards and counter along the right wall, tall cupboards with ovens at the ends, and a counter in front that bends back at both ends.
+- **Booths:** benches and tables from [P33] and [P34]. The leg of a table widens to the top so that it prints without supports.
+- **Guesses (G):** the space for a wheelchair is left out, the closets behind the last booths, and the height of everything. Over the snack bar the real ceiling is flat and lower; here it is that of the coach, without racks.
 
 ## Interior
 | Item | Used | From |
 |---|---|---|
-| Seats, with restrooms | 84 (I), 59 (II) | W [1] [6] |
-| Seats, without | 88 (I), 68 (II) | G: rows added where the rooms were |
-| Row spacing | 39" (I), 51" (II) | 39 and about 50 in forum posts [27]; these values also fill the car with the right number of rows |
-| Restroom on each side of the aisle at the front | x 47-100" | G for the size; photos [P20] [P21] for what is in them |
-| Dressing room and closet behind them (II) | | W [6] for the dressing room, G for the place |
-| Baggage racks, closets at the rear | | G |
+| Seats | 84 (I), 59 (II), 56 (cafe) | W [1] [6] [32] |
+| Row spacing | 39" (I), 49.85" (II) | I: 39 in forum posts [27], and it fills the car with the right number of rows. II: plan [30] |
+| Restrooms at the front (I) | x 47-100", both sides | G for the size; photos [P20] [P21] for what is in them |
+| Restrooms at the front (II) | left x 47-143", right 47-111", then luggage shelves to 133" | plan [30] |
+| Baggage racks, closets at the rear | | II: plan [30]; I: G |
 | Seats | 18.5" wide, solid underneath | G, by eye from [P15] to [P19] |
 | Overhead racks | 11" deep, 45 degrees | simplified to print without supports |
 | Ceiling | flat panel in the middle, coved sides, lights along it | by eye from [P15] to [P19] |
 
-- **No restrooms:** no Amfleet coach without them was found, in any year. That variant is freelance.
+- **Dressing room:** the Amfleet II had one in 1990 [6]. The plan has none: the larger restroom seems to have taken its place.
 - An FRA crash test report [22] is described in a search result as using Amfleet dimensions with rows 52" apart. The report itself could not be opened.
-- The two halves of each interior meet between two rows, where only the floor crosses.
+- The two halves of each interior meet between two rows, where only the floor crosses. On the cafe car it is just before the rear wall of the snack bar.
 
 ## Truck (D)
 Budd Pioneer III, report [5] section A1.1, pages A1-3 to A1-15 (PDF pages 81 to 93), exploded view on A1-4. The PDF is [in `docs/`](docs/DOT-FRA-ORD-96-01-Design%20Data%20on%20Suspension%20Systems%20of%20Selected%20Rail%20Passenger%20Cars.pdf).
@@ -95,6 +113,8 @@ Budd Pioneer III, report [5] section A1.1, pages A1-3 to A1-15 (PDF pages 81 to 
 
 ## Underfloor (M)
 `docs/chassis_labels.pdf` has every part with its measured position. Right side from 82611 [P1], left side from 25003 [P2]; 21020 [4] has the same boxes on the left but no tank.
+- **Cafe car:** left side from 43391 [P29], right side from 43377 [P24]. The batteries and what is behind them are where the coaches have them. In place of the tank of the Amfleet II there is a second compressor. On the right are two louvered
+  boxes, and the air reservoir is about 100" nearer the restroom end than on the coach. The right side is too dark in the photo behind x 607", so something may be missing there.
 - "Identified" in the PDF means that a photo shows what the part is. The compressors (one has a control box marked AMF), battery boxes, air valves, 480 V boxes, and waste tank are likely, not certain.
 - The right side of an Amfleet II was not measured: it is assumed to be the Amfleet I's.
 - How far in the boxes reach is not known (G). If they hang farther in than 48" from the middle, their places along the car are off by some inches.
@@ -115,6 +135,8 @@ Dates: [3], which cites Amtrak's own guide of 2019 [11]. The names Phase IVb and
 | Phase VII | 82611 [P1] and 25003 [P2], measured to about 2"; color coding [12] | one side of each car seen; the other is taken to match |
 
 - Every Amfleet II came from Budd in Phase III, so there is no Phase I or II sheet for it. Phase V was worn by Amfleet Is.
+- **Cafe car,** each sheet from photos of cafe cars: Phase III 43306, Phase IV 43043 and 20038, Phase V 28350, all [31]; Phase VI 43391 [P29], 43351 [P31], and 43379 [P32]; Phase VII 43377 [P24] and 43384 [P30]. VI and VII were measured to about 2",
+  the others drawn by eye. For Phases III, V, and VII only one side was seen. No photo of the lettering in Phases I and II was found, so there are no sheets for them.
 - Business class in Phase VII has light blue ends instead of green ([P22] to [P24]). Not provided.
 - The logo of 2000 was traced from the photo of 25067. The lettering is set in the nearest free fonts.
 - The raised number boards are at x 464-495", 59-66" ATR.
@@ -135,14 +157,15 @@ Dates: [3], which cites Amtrak's own guide of 2019 [11]. The names Phase IVb and
 - **Not checked:** a real print of anything, the grip of the axle clips, bought wheelsets, coupler height, and coupled cars on curves.
 
 ## Open questions, most useful first
-1. A floor plan of either coach. It would settle the restroom end, the rows, and the closets.
+1. A floor plan of the Amfleet I coach with 84 seats, as built.
 2. A broadside photo of the right side of an Amfleet II, underfloor.
 3. A photo of an Amfleet with the Phase I arrow, and a clear one of the lettering on a Phase III Amfleet II coach.
 4. The underside.
-5. Shaft sizes of 36" HO wheelsets sold today.
+5. The right side of a cafe car, underfloor, in better light, and its lettering in Phases I and II.
+6. Shaft sizes of 36" HO wheelsets sold today.
 
 ## Sources
-Everything that was used, looked at, or tried. "Not opened" means that the link was dead, refused, or returned an error page instead of the file; it is listed all the same, with the name of the file. Links were tried on 2026-12-30.
+Everything that was used, looked at, or tried. "Not opened" means that the link was dead, refused, or returned an error page instead of the file; it is listed all the same, with the name of the file. Links were tried on 2026-12-30 and 31.
 
 **Read and used**
 1. "Amfleet," Wikipedia, https://en.wikipedia.org/wiki/Amfleet. Dimensions, orders, dates, seats, numbers. It cites newspapers and Amtrak documents for them
@@ -190,6 +213,16 @@ Everything that was used, looked at, or tried. "Not opened" means that the link 
 28. LIRR and Metro-North M3 in HO, https://github.com/jsoltren/lirr_mnr_m3. Printing method, wheels, axle clips, screws, and tools; the layout of this repository; the M3s in the family photo
 29. NYC Subway R46 in HO, https://github.com/jsoltren/nyc_subway_r46. Wheelsets that screw together; the R46 in the family photo
 
+**Added for the cafe car and the floor plans**
+
+30. Craig Mashburn, "Amtrak Car Diagrams," https://www.craigmashburn.com/amtrakcardiagrams.html. Read and used: `amtrak-diagram-amfleet1-coach.jpg`, `amtrak-diagram-amfleet2-coach.jpg`, and `amtrak-diagram-amfleet-loungecar.jpg`. Not copied here
+31. Amfleet I cafe car roster photos, TrainWeb, http://www.trainweb.org/amtrakpix/locoshots/amfleet1cafe/. Photos by Geno Dailey, used: 43306 (February 7, 2003), 43043 and 28350 (August 13, 2002), 20038 (August 12, 2002); 33 others looked at
+32. "Amtrak Roster: Passenger Cars," On Track On Line, December 31, 2018, https://on-track-on-line.com/amtk-roster-cars-18dec31.shtml. Types, seats, and numbers in service
+33. "Amfleet-I to Club/Dinette Conversions," On Track On Line, January 1, 2013, https://www.on-track-on-line.com/amtkrinf-clubdinette.shtml. Looked at for background
+34. "Amtrak Amfleet I Roster," TrainPages, July 5, 2015, https://trainpages.blogspot.com/2015/07/amtrak-amfleet-i-roster.html. Original numbers and types
+35. "Amdinette in the Penn Coach Yard, 1970s," Amtrak, https://history.amtrak.com/archives/amdinette-in-the-penn-coach-yard-1970s (dead link: "Not found")
+36. Amtrak archive pages seen only as search results: https://history.amtrak.com/archives/amcafe-interior, https://history.amtrak.com/archives/interior-of-amfleet-cafe-car-no20009-1981, https://history.amtrak.com/archives/interior-of-amclub-car-no.-20118-1981, and https://history.amtrak.com/archives/amfleet-ii-lounge-car
+
 **Software:** OpenSCAD 2021.01, Blender 5.3.1, PrusaSlicer, Bambu Studio 2.9.2, Python with NumPy, SciPy, and pycairo.
 
 ### Photos on Wikimedia Commons
@@ -225,3 +258,15 @@ https://commons.wikimedia.org/wiki/Category:Amfleet_I_coaches and https://common
 | P26 | `Amtrak 943 with a Metroliner at Seabrook, MD, November 12, 1987.jpg` | Roger Puta | public domain |
 | P27 | `Amfleet coachclass car exterior.jpg`, May 2009 | Ben Schumin | CC BY-SA 3.0 |
 | P28 | `Amfleet 1.jpg`, March 2006 | 7Train | CC BY-SA 3.0 |
+| P29 | `Amfleet I Cafe Car, labeled for Northeast Regional service..jpg`, 43391, March 2013 | Ryancasey93 | CC BY-SA 4.0 |
+| P30 | `Amtrak Amfleet cafe car in Phase VII paint at New Haven June 2026.jpg`, 43384 | 4300streetcar | CC BY 4.0 |
+| P31 | `Amfleet Cafe Car 43351 in Ashland, VA-1.jpg` and `...-2.jpg`, November 2021 | DanTD | CC BY-SA 4.0 |
+| P32 | `Amfleet cafe car on Northeast Regional at Penn Station, July 2011.jpg`, 43379 | Billy Hathorn | CC BY-SA 3.0 |
+| P33 | `Amfleet dining car (50978973883).png`, May 2009 | Ben Schumin | CC BY-SA 2.0 |
+| P34 | `Amfleet lounge seating.jpg`, May 2009 | Ben Schumin | CC BY-SA 3.0 |
+| P35 | `Amfleet business cafe coach -01- (50986321962).png` and `... -02- (50987296561).png`, 2011 | Ben Schumin | CC BY-SA 2.0 |
+| P36 | `Cafe Care on Amtrak Cardinal - June 2022 - Sarah Stierch.jpg` | Missvain | CC BY 4.0 |
+| P37 | `The cafe car aboard Amtrak's Vermonter train.jpg`, `... - 2.jpg`, and `... - 3.jpg`, May 2024 | Harrison Keely | CC BY 4.0 |
+| P38 | `Amtrak snack car.jpg`, November 2007 | NHRHS2010 | CC BY-SA 3.0 |
+| P39 | `Amfleet galley.jpg`, January 2007 | Svetlana Miljkovic | public domain |
+| P40 | `Amtrak Cafe & Dining Cars @ DeLand SunRail Station.jpg`, November 2024 | DanTD | CC BY 4.0 |

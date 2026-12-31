@@ -1,17 +1,17 @@
-# Amtrak Amfleet I and II coaches, HO scale (1:87.1)
+# Amtrak Amfleet I and II coaches and cafe car, HO scale (1:87.1)
 
 ![An Amfleet II coach and an Amfleet I behind it, in Phase VII paint with decals](docs/train.jpg)
 
-`amfleet.scad` is the parametric source. There are two cars, each with or without restrooms:
+`amfleet.scad` is the parametric source. There are three cars:
 
-| | Short distance: Amfleet I (1975-77) | Long distance: Amfleet II (1980-83) |
-|---|---|---|
-| Vestibules | one at each end | one, at the restroom end |
-| Windows | 18 in high | 22 in high |
-| With restrooms | 84 seats | 59 seats, dressing room, closets |
-| Without restrooms | 88 seats | 68 seats |
+| | Short-distance coach: Amfleet I (1975-77) | Cafe car: Amfleet I | Long-distance coach: Amfleet II (1980-83) |
+|---|---|---|---|
+| Vestibules | one at each end | one at each end | one, at the restroom end |
+| Windows on each side | 4 and 5, 18 in high | 3 and 4, none at the snack bar | 4 and 5, 22 in high |
+| Seats | 84 | 56, in 14 booths with tables | 59 |
+| Also inside | two restrooms | snack bar, restroom, storage | two restrooms, luggage shelves, closets |
 
-The cars with restrooms are the real ones. **The ones without are made up:** every Amfleet coach found has two restrooms at one end.
+![Amfleet I cafe car in Phase VI paint](docs/cafe.jpg)
 
 Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Nothing here has been test-printed yet.** It passes the software checks under "Rebuilding," and the
 screws, axle clips, and wheels are based on those of the M3 below. Print one truck and one set of wheels first.
@@ -30,22 +30,22 @@ Neither of the others is needed to build this one.
 
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
-| `shell_short` or `shell_long` | 1 | body with its ceiling and luggage racks built in, open windows | 295 long; 232 x 232 on the bed |
-| `chassis_short` or `chassis_long` | 1 | floor, underfloor equipment, step wells, truck bolsters | 229 x 229 on the bed |
-| `interior_short_front_restroom` | 1 | Amfleet I: front half of the interior, with two restrooms | 140 x 29 |
-| `interior_short_front_plain` | 1 | the same half without restrooms, instead of the one above | 140 x 29 |
-| `interior_short_rear` | 1 | Amfleet I: rear half, the same with either front | 145 x 29 |
-| `interior_long_front_restroom` | 1 | Amfleet II: front half, with two restrooms, dressing room, and closet | 129 x 29 |
-| `interior_long_front_plain` | 1 | the same half without them, instead of the one above | 129 x 29 |
-| `interior_long_rear` | 1 | Amfleet II: rear half, the same with either front | 156 x 29 |
+| `shell_short`, `shell_cafe`, or `shell_long` | 1 | body with its ceiling and luggage racks built in, open windows | 295 long; 232 x 232 on the bed |
+| `chassis_short`, `chassis_cafe`, or `chassis_long` | 1 | floor, underfloor equipment, step wells, truck bolsters | 229 x 229 on the bed |
+| `interior_short_front` | 1 | Amfleet I coach: front half of the interior, with two restrooms | 140 x 29 |
+| `interior_short_rear` | 1 | Amfleet I coach: rear half | 145 x 29 |
+| `interior_cafe_front` | 1 | cafe car: front part, with restroom, storage, 6 booths, and the snack bar | 163 x 29 |
+| `interior_cafe_rear` | 1 | cafe car: rear part, with 8 booths | 122 x 29 |
+| `interior_long_front` | 1 | Amfleet II: front half, with two restrooms and luggage shelves | 134 x 29 |
+| `interior_long_rear` | 1 | Amfleet II: rear half | 150 x 29 |
 | `truck` | 2 | Budd Pioneer III truck in one piece | 37 x 14 |
 | `wheels` | 2 | 4 wheels and 2 solid axles, to glue up into 2 wheelsets | |
 | `wheels_hollow` | 2 | instead of `wheels`: 4 wheels and 2 hollow axles, to screw together | |
 | `truck_metal` | 2 | instead of `truck`: smaller bearings, for bought metal wheelsets | 37 x 14 |
 | `wheels_metal` | 2 | instead of `wheels`: not wheels, but sleeves to put bought wheelsets in the regular `truck` | |
-| `assembled_short`, `assembled_long` | - | a whole car with restrooms fused into one solid, to look at and share | 295 long |
+| `assembled_short`, `assembled_cafe`, `assembled_long` | - | a whole car fused into one solid, to look at and share | 295 long |
 
-Trucks and wheels are the same for both cars.
+Trucks and wheels are the same for all cars. A shell fits only the chassis and interior with the same word in their names.
 
 Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), 8 more for `wheels_hollow` (all self-tapping), glue for the interior and for
 the solid `wheels`, body-mount knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
@@ -67,17 +67,18 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile (0.4 mm nozzle) | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell_short`, `shell_long`, each | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
-| `chassis_short`, `chassis_long`, each | 0.16mm Optimal, 5 mm outer brim | Tree (auto), on build plate only | 1.3 h | 34 g |
+| `shell_...`, each | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
+| `chassis_...`, each | 0.16mm Optimal, 5 mm outer brim | Tree (auto), on build plate only | 1.3 h | 34 g |
 | `interior_short_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.3 h | 14-15 g |
-| `interior_long_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.0-1.4 h | 11-17 g |
+| `interior_long_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.1-1.4 h | 12-16 g |
+| `interior_cafe_front`, `interior_cafe_rear` | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.4 h, 1.1 h | 22 g, 15 g |
 | `truck`, `truck_metal`, each | 0.12mm Fine | none | 16 min | 1.8 g |
 | `wheels`, each | 0.12mm Fine, 5 mm outer brim for the two axles | none | 20 min | 1.8 g |
 | `wheels_hollow`, each | 0.12mm Fine, 5 mm outer brim for the two axles | none | 16 min | 1.6 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 14 min | 0.7 g |
-| `assembled_short`, `assembled_long`, each | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.7 h | 153-156 g |
+| `assembled_...`, each | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.3-9.7 h | 153-161 g |
 
-One car, all printed, is about 12 hours and 155 g.
+One car, all printed, is about 12 hours and 155 to 165 g.
 
 - **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, so it starts in midair. Supports also go under the four
   screw blocks at the ends. Scrape those flat, because the chassis seats there. The luggage racks need none.
@@ -86,12 +87,12 @@ One car, all printed, is about 12 hours and 155 g.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
 ## Putting it together
-The front is the restroom end: the end with a group of **four** windows. The other group has five.
+The front is the restroom end. On the coaches it has the group of **four** windows, and the other group has five. On the cafe car it has the group of **three**, and the other has four.
 
 1. **Wheels.** Screw or glue the printed wheelsets together, or choose bought ones: see "Wheels."
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the bearings and turns there.
 3. Glue the two halves of the interior onto the chassis, front half at the front. On the Amfleet II that is the end of the chassis with the step wells.
-   On the Amfleet I both ends have them: the two small boxes with three sockets each are toward the rear. See `docs/chassis_labels.pdf`.
+   On the Amfleet I both ends have them. On its coach, the two small boxes with three sockets each are toward the rear; on the cafe car, the long air tank is toward the front. See `docs/chassis_labels.pdf`.
    Trim the brim off the cut edges first. Keep glue out of the screw holes.
 4. Lower the shell over both. Screw it on from below through the four holes near the ends, M2 x 6.
 5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
@@ -103,20 +104,25 @@ The steps below the doors belong to the chassis, not to the shell, so that the s
 ![End of an Amfleet I: diaphragm, marker lights, door, and step well](docs/end.jpg)
 
 ## Interior
-![Interiors: Amfleet I and II, each with and without restrooms](docs/interior.jpg)
+![Interiors, from the back: Amfleet I coach, Amfleet II coach, cafe car](docs/interior.jpg)
 
-![Amfleet I with a wall taken away](docs/cutaway.jpg)
+![Amfleet I coach with a wall taken away](docs/cutaway.jpg)
 
-- **Halves:** each interior is cut across the floor between two rows of seats, so each half fits the bed without being turned. Only the front half depends on the restrooms.
-- **Restrooms:** two at the front, one on each side of the aisle. On the Amfleet II, a dressing room and a closet follow.
-- Seats are two and two, 39 in apart on the Amfleet I and 51 in on the Amfleet II. One of the Amfleet II's 59 is the single accessible seat.
-- **Seat counts are published. The places of the rows, closets, and baggage racks are not:** no floor plan was found. See [RESEARCH.md](RESEARCH.md).
+![The snack bar of the cafe car, with a wall taken away](docs/snackbar.jpg)
+
+- **Halves:** each interior is cut across the floor, so each part fits the bed without being turned. The coaches are cut between two rows of seats, the cafe car just before the rear wall of the snack bar.
+- **Restrooms:** two at the front of the coaches, one on each side of the aisle. The cafe car has one, on the left, across from the storage room.
+- **Cafe car:** the type Amtrak calls a Full Dinette, 43344 to 43397. One booth at each window, and the snack bar in the middle on the right side, with the way past it on the left.
+- Coach seats are two and two, 39 in apart on the Amfleet I and 50 in on the Amfleet II. One of the Amfleet II's 59 is the single accessible seat.
+- **Seat counts are published.** The rows and rooms of the Amfleet II and the snack bar follow floor plans. The Amfleet I coach is the 84-seat version, and only a plan of the later one with larger restrooms was found, so its rows are
+  spaced to fit. See [RESEARCH.md](RESEARCH.md).
 
 ## Chassis
 The equipment follows photos of 82611 (right side) and 25003 and 21020 (left side). The Amfleet II has a large tank on the left that the Amfleet I does not, and no step wells at the rear.
 The right side of the Amfleet II is assumed to match the Amfleet I's.
+The cafe car follows 43391 (left side) and 43377 (right side): a second compressor on the left, two louvered boxes on the right, and the air tank nearer the restroom end.
 
-`docs/chassis_labels.pdf` names every part of both chassis and the truck, and shows how certain each name is and where the part was measured.
+`docs/chassis_labels.pdf` names every part of all three chassis and the truck, and shows how certain each name is and where the part was measured.
 `python3 docs/chassis_labels.py` redraws it from the STLs; it needs NumPy and pycairo.
 
 ## Wheels
@@ -153,55 +159,56 @@ the brackets on the chassis. No bought wheelset has been tried.
 The trucks turn 12 degrees each way without touching anything. A 24-inch curve needs about 10.
 
 ## Decals and paint
-![Every scheme: Amfleet I at the left, Amfleet II at the right](docs/liveries.jpg)
+![Every scheme: Amfleet I coaches at the left, cafe cars in the middle, Amfleet II coaches at the right](docs/liveries.jpg)
 
 One PDF per scheme, everything for one car with spares, at full size. Print at 100%; the rulers must measure 100 mm.
 
-| Scheme | When | Amfleet I | Amfleet II |
-|---|---|---|---|
-| Phase I | as delivered, 1975 | [21000](decals/Amfleet_I_phase_I_21000.pdf) | - |
-| Phase II | about 1976 to 1980 | [21020](decals/Amfleet_I_phase_II_21020.pdf) | - |
-| Phase III | 1976 to the 1990s | [21267](decals/Amfleet_I_phase_III_21267.pdf) | [25001](decals/Amfleet_II_phase_III_25001.pdf), as delivered |
-| Phase IV | from 1993; Amfleet I also NortheastDirect | [21160](decals/Amfleet_I_phase_IV_21160.pdf) | [25043](decals/Amfleet_II_phase_IV_25043.pdf) |
-| Phase V, Acela Regional | 2000 to about 2003 | [82513](decals/Amfleet_I_phase_V_82513.pdf) | - |
-| Phase VI, or IVb | from 2002 | [82500](decals/Amfleet_I_phase_VI_82500.pdf) | [25067](decals/Amfleet_II_phase_VI_25067.pdf) |
-| Phase VII | from late 2024 | [82611](decals/Amfleet_I_phase_VII_82611.pdf) | [25003](decals/Amfleet_II_phase_VII_25003.pdf) |
+| Scheme | When | Amfleet I | Cafe car | Amfleet II |
+|---|---|---|---|---|
+| Phase I | as delivered, 1975 | [21000](decals/Amfleet_I_phase_I_21000.pdf) | - | - |
+| Phase II | about 1976 to 1980 | [21020](decals/Amfleet_I_phase_II_21020.pdf) | - | - |
+| Phase III | 1976 to the 1990s | [21267](decals/Amfleet_I_phase_III_21267.pdf) | [43306](decals/Amfleet_I_cafe_phase_III_43306.pdf) | [25001](decals/Amfleet_II_phase_III_25001.pdf), as delivered |
+| Phase IV | from 1993; Amfleet I also NortheastDirect | [21160](decals/Amfleet_I_phase_IV_21160.pdf) | [43043](decals/Amfleet_I_cafe_phase_IV_43043.pdf) | [25043](decals/Amfleet_II_phase_IV_25043.pdf) |
+| Phase V, Acela Regional | 2000 to about 2003 | [82513](decals/Amfleet_I_phase_V_82513.pdf) | [28350](decals/Amfleet_I_cafe_phase_V_28350.pdf) | - |
+| Phase VI, or IVb | from 2002 | [82500](decals/Amfleet_I_phase_VI_82500.pdf) | [43391](decals/Amfleet_I_cafe_phase_VI_43391.pdf) | [25067](decals/Amfleet_II_phase_VI_25067.pdf) |
+| Phase VII | from late 2024 | [82611](decals/Amfleet_I_phase_VII_82611.pdf) | [43377](decals/Amfleet_I_cafe_phase_VII_43377.pdf) | [25003](decals/Amfleet_II_phase_VII_25003.pdf) |
 
 | Page | Print on | What is on it |
 |---|---|---|
-| 1 | clear waterslide film | car numbers for the number boards, and other dark lettering |
+| 1 | clear waterslide film | car numbers for the number boards, FOOD SERVICE CAR, and other dark lettering |
 | 2 | white waterslide film | the bands along the windows with their lettering, door posts, sill stripes |
 | 3 | paper | where each one goes, on both sides |
 | 4 | paper | paint colors, printing, order of work, and what each scheme is copied from |
 
-For another car: `python3 decals/decals.py short 4 21185` (short or long, phase 1 to 7, number). It needs pycairo. Home printers cannot print white, hence the two films.
+For another car: `python3 decals/decals.py short 4 21185` (short, cafe, or long; phase 1 to 7; number). It needs pycairo. Home printers cannot print white, hence the two films.
 The best documented are Phase VI on the Amfleet II and Phase VII. The weakest are the arrow of Phase I, the NortheastDirect lettering, and the middle of the Phase V band: page 4 of each says why.
-Coaches only: business class, cafe, and lounge cars had other colors or words.
+There is no Phase I or II sheet for the cafe car, because no photo of its lettering then was found. Business class and lounge cars had other colors or words and are not included.
 
 ## Rebuilding
 
-    python3 tools/build.py                  # all STLs and all checks, about 2 minutes on 24 cores
+    python3 tools/build.py                  # all STLs and all checks, 2 to 3 minutes on 24 cores
     python3 tools/build.py shell_short      # one part
     python3 tools/build.py --checks         # only the fit checks
 
 It needs OpenSCAD, NumPy, and SciPy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives
   a second opinion if it is installed. Parts must fit the bed, and the assembled cars must have the published size.
-- **Fit, for both cars and both interiors:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed (glued, and
+- **Fit, for all three cars:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed (glued, and
   screwed with the heads in place) and bought wheels. Axles turn freely in the trucks and fit the recesses in the wheels. Screws with 5 mm heads reach their seats.
 - **Interior halves:** together they are exactly the whole tray.
 - **Controls:** eight cases that must collide, to show that the checks can fail.
 
 `python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals. It needs Blender, OpenSCAD, and pycairo, and for the family photo also the
 [M3](https://github.com/jsoltren/lirr_mnr_m3) and [R46](https://github.com/jsoltren/nyc_subway_r46) projects in `../lirr_m3` and `../r46`, or the folders `$M3` and `$R46`.
-It takes about 5 minutes and renders on the CPU unless you add `--gpu`; `--draft` takes about 1 minute.
+It takes about 7 minutes and renders on the CPU unless you add `--gpu`; `--draft` takes about 1 minute.
 
 ## Accuracy
 See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
 - Length, width, height, floor, truck centers, wheelbase, wheels, and window sizes are published figures.
-- Window and door positions, the shape of the body, the smooth band, roof intakes, and underfloor equipment were measured in photos of 82611 and 25003, with a camera fit that is off by
-  about 2 pixels on average. That is an inch or two on the car, half a millimeter here.
-- **Which end the restrooms are at** is inferred, from the wheelchair signs and a blank stretch of wall.
+- Window and door positions, the shape of the body, the smooth band, roof intakes, and underfloor equipment were measured in photos of 82611 and 25003, and on the cafe car 43391 and 43377, with a camera fit that is off by
+  2 or 3 pixels on average. That is an inch or two on the car, half a millimeter here.
+- **The restroom end** is confirmed by floor plans that show the windows.
+- **The snack bar** follows a floor plan of a lounge car, which is much the same, and photos taken inside cafe cars.
 - **Trucks** follow the exploded view and tables of the Pioneer III in DOT/FRA/ORD-96/01 ([included here](docs/DOT-FRA-ORD-96-01-Design%20Data%20on%20Suspension%20Systems%20of%20Selected%20Rail%20Passenger%20Cars.pdf), 7 MB; section A1.1, PDF pages 81 to 93). The bolster with its springs and anchor
   rods is part of the chassis, because on the real car too it stays square to the body while the frame turns under it.
 - Corrugations are fewer and coarser than the real ones, most of all on the roof, so that a 0.4 mm nozzle can print them.

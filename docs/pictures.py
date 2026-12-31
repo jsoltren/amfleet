@@ -3,7 +3,7 @@
 
     python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, end, liveries, exploded, interior, cutaway, truck, family (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
+Pictures: train, end, cafe, snackbar, liveries, exploded, interior, cutaway, truck, family (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
 family also needs two other projects: the LIRR M3, https://github.com/jsoltren/lirr_mnr_m3, in ../lirr_m3 or in the folder $M3, and
 the NYC Subway R46, https://github.com/jsoltren/nyc_subway_r46, in ../r46 or in the folder $R46.
 --draft: half size and quick, into the folder $DRAFTS or the current one.
@@ -11,14 +11,15 @@ The script runs twice: under Python it draws the paint and decals as textures, t
 """
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "end", "liveries", "exploded", "interior", "cutaway", "truck", "family")
+PICTURES = ("train", "end", "cafe", "snackbar", "liveries", "exploded", "interior", "cutaway", "truck", "family")
 M3 = os.path.abspath(os.environ.get("M3", os.path.join(ROOT, "..", "lirr_m3")))
 R46 = os.path.abspath(os.environ.get("R46", os.path.join(ROOT, "..", "r46")))
 K = 9                                            # texture pixels per prototype inch
 SCALE, L, DIA = 87.1, 992, 10
 def s(v): return v * 25.4 / SCALE
 Z0, Z1 = 28, 156                                 # texture window: heights
-LIVERIES = [("short", 1), ("short", 2), ("short", 3), ("short", 4), ("short", 5), ("short", 6), ("short", 7), ("long", 3), ("long", 4), ("long", 6), ("long", 7)]
+LIVERIES = [("short", 1), ("short", 2), ("short", 3), ("short", 4), ("short", 5), ("short", 6), ("short", 7), ("long", 3), ("long", 4), ("long", 6), ("long", 7),
+            ("cafe", 3), ("cafe", 4), ("cafe", 5), ("cafe", 6), ("cafe", 7)]
 
 # ================= Under Python: textures, and the parts that have no STL of their own =================
 def scad(tmp, name, include, what, *more):
@@ -42,7 +43,8 @@ def prepare(tmp, family):
                   " for (a=[0,90]) rotate(a) translate([-1.3,-.3,6.9]) cube([2.6,.6,2]); }") for k in (-1, 1)))]
     hole = "translate([22,-30,s(80)]) cube([213,29,60]);"                        # for the look inside: the near wall is taken away over most of its length
     jobs += [scad(tmp, "glass_cut", src, f"difference() {{ {glass} {hole} }}"),
-             scad(tmp, "shell_cut", src, f"translate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}")]
+             scad(tmp, "shell_cut_short", src, f"translate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}"),
+             scad(tmp, "shell_cut_cafe", src, f"cafe=true;\ntranslate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}")]
     if family:                                    # the other projects' own scripts draw their decals; they run apart from this one because each has a decals.py
         for name, home, args in (("m3", M3, "sys.argv[2]"), ("r46", R46, "sys.argv[2], []")):
             f = os.path.join(tmp, name); os.mkdir(f)
@@ -110,6 +112,7 @@ def render(tmp, draft, cpu, names):
     ENDS, RUBBER, LAMP = material("end wall", linear((.52, .52, .51)), .5, .2), material("rubber", (.018, .018, .02), .6), material("lamp", (.45, .01, .01), .25)
     GREY, DARK, STEEL = material("chassis", (.045, .047, .052), .55), material("truck", (.06, .06, .065), .5), material("wheel", (.45, .43, .41), .35, .8)
     SEAT, WALLS, CARPET = material("seats", linear((.24, .29, .40)), .55), material("walls", linear((.78, .77, .73)), .6), material("carpet", linear((.15, .18, .27)), .8)
+    WOOD, BARS, BOOTH = material("wood", linear((.45, .22, .10)), .4), material("steel", linear((.60, .61, .62)), .35, .5), material("booth", linear((.40, .27, .18)), .6)
     GLASS = glazing("glass")
     STL = os.path.join(ROOT, "stl")
     def stl(name): return os.path.join(STL, name + ".stl")
@@ -120,8 +123,8 @@ def render(tmp, draft, cpu, names):
         me = o.data; idx = np.empty(3*len(me.polygons), int); me.loops.foreach_get("vertex_index", idx); p = (v[idx]/s(1)).reshape(-1, 3, 3)
         n = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; return p, n, p.mean(1)
 
-    def shell(car, phase, cut=False, **where):         # cut: the Amfleet I with a wall taken away
-        o, v = load(os.path.join(tmp, "shell_cut.stl") if cut else stl(f"shell_{car}")); v = straight(v); v[:, 2] += s(43); p, n, m = faces(o, v); tag = f"{car}{phase}"
+    def shell(car, phase, cut=False, **where):         # cut: an Amfleet I with a wall taken away
+        o, v = load(os.path.join(tmp, f"shell_cut_{car}.stl") if cut else stl(f"shell_{car}")); v = straight(v); v[:, 2] += s(43); p, n, m = faces(o, v); tag = f"{car}{phase}"
         far = m[:, 1] > 0; uv = np.stack([np.where(far[:, None], L-p[..., 0], p[..., 0])/L, (p[..., 2]-Z0)/(Z1-Z0)], 2)
         out = (n[:, 1]*m[:, 1] > 0) & (np.abs(n[:, 1]) > .3) & (np.abs(m[:, 1]) > 51) & (m[:, 2] < 122); uv[~out] = -5
         e = np.minimum(m[:, 0], L-m[:, 0]); ix = far.astype(int)      # end walls, diaphragm frames, marker lights
@@ -138,12 +141,15 @@ def render(tmp, draft, cpu, names):
         for k in (-1, 1): part(os.path.join(tmp, "wheelset.stl"), STEEL, lambda v: v + (s(t + k*51), 0, 5.25), **where)
     def trucks(**where): truck(139, **where); truck(853, **where)
     HALF = {}
-    for car in ("short", "long"): o, v = load(stl(f"interior_{car}_front_restroom")); HALF[car] = v[:, 0].max(); bpy.data.objects.remove(o)
-    def inside(car, kind="restroom", apart=0, **where):               # apart: gap between the halves
-        for name, dx in ((f"front_{kind}", -apart/2), ("rear", HALF[car] + apart/2)):
+    for car in ("short", "long", "cafe"): o, v = load(stl(f"interior_{car}_front")); HALF[car] = v[:, 0].max(); bpy.data.objects.remove(o)
+    def inside(car, apart=0, **where):               # apart: gap between the halves
+        for name, dx in (("front", -apart/2), ("rear", HALF[car] + apart/2)):
             o, v = load(stl(f"interior_{car}_{name}")); v = v + (dx, 0, s(51.5)); p, n, m = faces(o, v); x = m[:, 0] - (dx/s(1) if name == "rear" else -apart/2/s(1)) + (HALF[car]/s(1) if name == "rear" else 0)
-            row0 = {"short": 104, "long": 152}[car] - (0 if kind == "restroom" or name == "rear" else {"short": 39, "long": 102}[car]); last = 912 if car == "short" else 899
-            ix = np.where((x > row0-.5) & (x < last), 0, 1); ix[(m[:, 2] < 54.1) & (n[:, 2] > .9)] = 2; paint(o, [SEAT, WALLS, CARPET], ix); store(o, v, **where)
+            first, last = {"short": (104, 912), "long": (177, 903), "cafe": (149, 888)}[car]; ix = np.where((x > first-.5) & (x < last), 0, 1)
+            if car == "cafe":                    # the snack bar, and white tables
+                bar = (x > 385.8) & (x < 572.2); ix[bar] = np.where((m[:, 1] > 30)[bar], 4, 1); w = np.array((188, 268, 348, 610, 690, 770, 850)); ix[~bar & (np.abs(x[:, None]-w).min(1) < 13.2)] = 1
+                ix[bar & (m[:, 1] < 17) & (m[:, 1] > -13) & (m[:, 2] < 51.5+41) & (np.abs(n[:, 2]) < .5)] = 3; ix = np.where((ix == 0), 5, ix)
+            ix[(m[:, 2] < 54.1) & (n[:, 2] > .9)] = 2; paint(o, [SEAT, WALLS, CARPET, WOOD, BARS, BOOTH], ix); store(o, v, **where)
     def car(car, phase, cut=False, **where): shell(car, phase, cut, **where); under(car, **where); trucks(**where); inside(car, **where)
 
     def commuter(num, **where):
@@ -226,16 +232,19 @@ def render(tmp, draft, cpu, names):
             car("long", 7); car("short", 7, at=(NEXT, 0, 0)); track(-150, 800); floor(-4); shoot(name, (-165, -265, 88), (118, 0, 9), 48, 2000, 860)
         elif name == "end":
             car("short", 6); track(-150, 450); floor(-4); shoot(name, (-118, -78, 58), (12, -3, 19), 62, 1400, 1100)
-        elif name == "liveries":                 # Amfleet I left, Amfleet II right, oldest at the top
-            for i, (c, ph) in enumerate(LIVERIES):
-                j = i if c == "short" else {3: 2, 4: 3, 6: 5, 7: 6}[ph]; car(c, ph, at=(0 if c == "short" else 312, 0, -62*j))
+        elif name == "cafe":
+            car("cafe", 6); car("short", 6, at=(NEXT, 0, 0)); track(-150, 800); floor(-4); shoot(name, (-80, -300, 78), (124, 0, 17), 46, 2000, 820)
+        elif name == "snackbar":
+            car("cafe", 7, cut=True); track(-150, 450); floor(-4); shoot(name, (60, -215, 118), (136, 0, 22), 50, 2000, 1000)
+        elif name == "liveries":                 # Amfleet I left, its cafe car in the middle, Amfleet II right, oldest at the top
+            for c, ph in LIVERIES: car(c, ph, at=({"short": 0, "cafe": 312, "long": 624}[c], 0, -62*(ph-1)))
             bpy.ops.mesh.primitive_plane_add(size=1500, location=(0, U*330, 0), rotation=(math.pi/2, 0, 0)); bpy.context.object.data.materials.append(material("wall", (.86, .87, .88), .8))
-            shoot(name, (302, -900, -150), (302, 0, -166), 50, 2400, 1720, sun=(-.35, -.62, .9), flat=625)
+            shoot(name, (458, -900, -150), (458, 0, -166), 50, 3000, 1440, sun=(-.35, -.62, .9), flat=940)
         elif name == "exploded":
             trucks(); under("long", at=(0, 0, 24)); inside("long", apart=8, at=(0, 0, 54)); shell("long", 6, at=(0, 0, 94)); floor(-.72); shoot(name, (-50, -530, 205), (146, 0, 62), 58, 1800, 1200)
-        elif name == "interior":                 # from the back: both Amfleet Is, then both Amfleet IIs
-            for i, (c, kind) in enumerate((("short", "restroom"), ("short", "plain"), ("long", "restroom"), ("long", "plain"))): inside(c, kind, at=(0, 75-46*i, 0))
-            floor(s(51.5)-.8); shoot(name, (30, -300, 330), (143, 3, 14), 46, 2000, 1200)
+        elif name == "interior":                 # from the back: Amfleet I, Amfleet II, cafe car
+            for i, c in enumerate(("short", "long", "cafe")): inside(c, at=(0, 54-54*i, 0))
+            floor(s(51.5)-.8); shoot(name, (30, -300, 310), (139, -8, 14), 43, 2000, 1050)
         elif name == "cutaway":                  
             car("short", 7, cut=True); track(-150, 450); floor(-4); shoot(name, (-40, -250, 105), (118, 0, 20), 50, 2000, 1000)
         elif name == "truck":                    # and a wheelset that screws together, taken apart

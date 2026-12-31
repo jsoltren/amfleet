@@ -16,38 +16,36 @@ from scipy.sparse.csgraph import connected_components
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SCAD, OUT = os.path.join(ROOT, 'amfleet.scad'), os.path.join(ROOT, 'stl')
-CARS = ('short', 'long')
-PARTS = {f'{p}_{c}{x}': 1 for c in CARS for p, x in (('shell', ''), ('chassis', ''), ('interior', '_front_restroom'), ('interior', '_front_plain'), ('interior', '_rear'), ('assembled', ''))}
+CARS = ('short', 'long', 'cafe')
+PARTS = {f'{p}_{c}{x}': 1 for c in CARS for p, x in (('shell', ''), ('chassis', ''), ('interior', '_front'), ('interior', '_rear'), ('assembled', ''))}
 PARTS.update(truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)                        # and how many solids each should be
 BED = 256                                                        # mm
 IN = 25.4 / 87.1
 SIZE = [(992 + 2 * 10) * IN, 126 * IN + 2 * .35, 152 * IN + .7 + .35]   # the assembled car: published width and height plus flanges and raised trim; length measured
-LONG = {'long': True}
+LONG, CAFE = {'long': True}, {'cafe': True}
 GEARS = ('printed', 'hollow', 'metal', 'flush')
 LOWER = [[.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28]]
 # name, options, whether it should come out empty. The last ones are controls: they must NOT be empty
 CHECKS = []
-for o in ({}, LONG):
-    CHECKS += [(c, o, True) for c in ('check_chassis', 'check_insert')]
-    CHECKS += [(c, {**o, 'lav': v}, True) for c in ('check_interior', 'check_halves', 'check_screws') for v in (True, False)]
-    CHECKS += [('check_lower', {'lower': z, 'lav': v, **o}, True) for z in LOWER for v in (True, False)]
+for o in ({}, LONG, CAFE):
+    CHECKS += [(c, o, True) for c in ('check_chassis', 'check_insert', 'check_interior', 'check_halves', 'check_screws')]
+    CHECKS += [('check_lower', {'lower': z, **o}, True) for z in LOWER]
     CHECKS += [('check_swing', {'swing': [-12, 0, 12], 'gear': g, **o}, True) for g in GEARS]
 CHECKS += [('check_axles', {'gear': g}, True) for g in ('printed', 'hollow', 'metal', 'flush', 'sleeve')] + [('check_sleeve', {}, True), ('check_glue', {}, True)]
 CHECKS += [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False),
            ('check_swing', {'swing': [12], 'gear': 'hollow', 'hub_out': 2, 'fresh': 'running'}, False), ('check_halves', {'half_gap': .2}, False),
            ('check_axles', {'gear': 'sleeve', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)]
 
-BIG = [f'{p}_{c}{x}' for c in CARS for p, x in (('shell', ''), ('chassis', ''), ('interior', '_restroom'), ('interior', '_plain'))] + ['running_' + g for g in GEARS]     # slow to work out: done once, and reused by whatever needs them
+BIG = [f'{p}_{c}{x}' for c in CARS for p, x in (('shell', ''), ('chassis', ''), ('interior', ''))] + ['running_' + g for g in GEARS]     # slow to work out: done once, and reused by whatever needs them
 
 
 def needs(name, defs={}):
     """The big parts that a part or check uses."""
-    c = 'long' if 'long' in name or defs.get('long') else 'short'
-    lav = '_plain' if 'plain' in name or defs.get('lav') is False else '_restroom'
+    c = next((c for c in CARS[1:] if c in name or defs.get(c)), 'short')
     what = {'shell': ['shell'], 'chassis': ['chassis'], 'interior': ['interior'], 'assembled': ['shell', 'chassis', 'interior'], 'check_chassis': ['shell', 'chassis'], 'check_insert': ['shell', 'chassis'],
             'check_interior': ['shell', 'chassis', 'interior'], 'check_screws': ['shell', 'chassis', 'interior'], 'check_lower': ['shell', 'interior'], 'check_swing': ['shell', 'chassis', 'running'],
-            'check_halves': ['interior', 'whole']}.get(name if name.startswith('check') else name.split('_')[0], [])
-    return ['running_' + defs.get('gear', 'printed') if w == 'running' else f'interior_{c}_restroom' if w == 'whole' else f'interior_{c}{lav}' if w == 'interior' else f'{w}_{c}' for w in what]
+            'check_halves': ['interior']}.get(name if name.startswith('check') else name.split('_')[0], [])
+    return ['running_' + defs.get('gear', 'printed') if w == 'running' else f'{w}_{c}' for w in what]
 
 
 SLOTS = threading.Semaphore(max(2, (os.cpu_count() or 4) * 2 // 3))
