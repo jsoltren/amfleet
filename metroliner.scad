@@ -20,12 +20,13 @@ cab_win  = [954, 971, 81, 110];                                    // the engine
 x_shell  = 951.5;                                                  // where the painted nose begins  [M]
 band     = [79, 113.4];                                            // between the moldings, which carried the red pinstripes  [M]
 ribs_lo  = [for (i=[0:8]) 50+2.95*i];                              // [M]
-ribs_hi  = [for (i=[0:5]) 118.4+2.9*i];                            // [M]
+ribs_hi  = [for (i=[0:6]) 118.4+2.9*i];                            // [M]
 intakes  = concat([75, 95, 877, 897], hump ? [857] : []);          // [M]
 plate    = [458, 490, 58.5, 66.5];                                 // number  [M]
 vents    = [[740, 792], [192, 244]];                               // air outlets in the side, closed on the rebuilt cars  [M]
 x_scr    = [door_x, (cab_door[0]+cab_door[1])/2];
-x_low    = [45.5, 903];
+mid      = hump ? [[436,1],[477,-1]] : [[378,1],[468,-1]];         // screws near the middle
+open_end = false;
 
 // ================= Body: the Amfleet's section with a nose =================
 // The nose in plan at each height: x of the middle and of the corner. It is faceted, with a crease at 77.6 in. Measured on 817 and 826
@@ -62,7 +63,7 @@ module one_plate(g) offset(delta=s(g)) rbox(plate[0], plate[1], plate[2], plate[
 module at_x(x, w=line) translate([s(x)-w/2,0]) square([w,60]);
 module trim() {
   difference() {
-    union() { along([44.5,914]) trims_2d();  along([3,x_shell-9]) roof_2d();  along([905,x_shell-9]) intersection() { sec(relief); bands_2d([133]); } }
+    union() { along([44.5,914]) trims_2d();  along([3,x_shell-9]) roof_2d();  along([905,x_shell-9]) ribs_2d([133,135.9]); }
     both_sides() {
       offset(s(2.5)) door_shapes();  one_plate(1);  class_2d(1.2);  roof_light_2d(s(2));
       if (hump) for (v=vents, x=v) rbox(x-.75, x+.75, 48, 70, .1); else vents_2d(1);                                       // closed: only the joints are left  [M]
@@ -74,16 +75,19 @@ module trim() {
     union() {
       translate([-5,-50,0]) cube([5+s(2.6),100,100]);                                               // collar at the blind end
       both_sides() {
-        wins_2d(line);  one_plate(0);  class_2d();  roof_light_2d(line);  if (!hump) vents_2d();
+        roof_light_2d(line);
         offset(line) door_shapes();
         difference() { at_x(41.5); translate([0,s(129)]) square([20,50]); }
         difference() { at_x(916.5); translate([s(900),s(130)]) square([20,50]); }
         rbox(921.5, 949.5, 46.5, 50.2, .2);                                                         // sill below the cab end door
       }
-      one_side(-1) cab_win_2d(line);
       translate([s(x_shell)-line/2,-50,0]) cube([line,100,100]);                                    // edge of the nose
       translate([-5,-s(27),s(145)]) cube([5+s(255),s(54),20]);                                      // smooth roof under the pantograph
     }
+  }
+  for (j=[1:3], d=j==3 ? [0] : [0,-.12*(3-j)]) intersection() {                                     // these grow out in steps
+    body(relief*j/3);
+    translate([0,0,d]) { both_sides() { wins_2d(line);  one_plate(0);  class_2d();  if (!hump) vents_2d(); }  one_side(-1) cab_win_2d(line); }
   }
   intersection() { body(.6);  for (x=intakes, k=[-1,1]) side(k) translate([s(x-6.5),s(40),s(133.8)]) cube([s(13),20,s(9.4)]); }
 }
@@ -183,9 +187,10 @@ module pan_frame() difference() {
 module pantograph() { translate([-s(pan_x[0]),0,0]) pan_deck();  translate([-s(pan_x[0])+1,21,0]) pan_frame(); }
 module extras(push=.05) { translate([0,0,s(z_pad)-push]) pan_deck();  translate([0,0,s(z_ins)-push-.02]) pan_frame(); }
 
-module lights() {
-  for (i=[0:20]) drawn(68.8+40*i, y_pan, z_pan);
-  for (x=[18,30,918,930,960,972]) drawn(x, y_vest, z_vest);
+// The vault ends over the cab: there it comes down toward the nose, 30 degrees too, because the roof does
+module above(up=0) translate([0,0,up]) {
+  along([-20,Lb+20]) above_2d();
+  rotate([90,0,0]) linear_extrude(60, center=true) scale(s(1)) let(x0=985, z0=129, d=(z_crown+1-z0)/tan(rise)) polygon([[x0-d,z_crown+1],[x0-d,175],[x0+40,175],[x0+40,z0-40*tan(rise)]]);
 }
 rack_x = [[108, 896]];
 fins   = [228, 308, 388, 479, 570, 650, 730, 810];

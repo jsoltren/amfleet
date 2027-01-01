@@ -93,7 +93,7 @@ places on the Amfleet I and within 3" on the Amfleet II. The booklet [6] says th
 | Overhead racks | 11" deep, 45 degrees | simplified to print without supports |
 | Ceiling, the real one | flat panel in the middle, 60" wide at 134.5"; coved sides down to the racks; two light strips along the car, 25-28.5" from the center line | by eye from [P15] to [P19] |
 | Ceiling over the vestibules | flat, at 129", 45.5" from each end | G |
-| Ceiling of the model | simplified, see "One plate per car" | S |
+| Ceiling of the model | a vault, not like the real one: see "First test print" | S |
 
 - **Dressing room:** the Amfleet II had one in 1990 [6]. The plan has none: the larger restroom seems to have taken its place.
 - An FRA crash test report [22] is described in a search result as using Amfleet dimensions with rows 52" apart. The report itself could not be opened.
@@ -147,22 +147,44 @@ Dates: [3], which cites Amtrak's own guide of 2019 [11]. The names Phase IVb and
 | Item | Value |
 |---|---|
 | Shell wall | 1.3 mm |
-| Raised trim and ribs | 0.45 mm wide, 0.35 mm high. Roof ribs 1.2 mm apart, coarser than real |
+| Raised trim and ribs | 0.63 mm wide at the wall, 0.35 mm high, with a sloped underside: see "First test print." Roof ribs 1.2 mm apart, coarser than real |
 | Chassis clearance | 0.25 mm per side |
 | Step wells | on the chassis, with the seam at the bottom of the side, so that the shell stands flat on the bed |
 | Bearings | bore 0.3 mm over the 3.6 mm axle, mouth 0.32 mm under it: from the M3 |
 | Wheels | 36": 10.5 mm tread. 14.4 mm between the backs |
-| Screws | M2 x 6, 5 mm head |
+| Screws | M2 x 6, 5 mm head. Six hold the shell: four at the ends, two near the middle |
 
 - Checked in software: closed meshes; no contact between shell, chassis, interior, and trucks, on the way in and at 12 degrees of swing either way; eight controls that must collide do.
 - Supports, times, and weights come from slicing in Bambu Studio 2.9.2.
-- **Not checked:** a real print of anything, the grip of the axle clips, bought wheelsets, coupler height, and coupled cars on curves.
+- **Checked by printing:** the fit of axles, wheels, and trucks, on the first Amfleet.
+- **Not checked:** a print of the changes made after it, bought wheelsets, coupler height, and coupled cars on curves.
+
+## First test print
+The first Amfleet came off the printer in December 2026. Axles, wheels, and trucks fit perfectly and have not been changed since. Four things needed work. The printed plate's G-code was measured to find out why, and all five cars were changed.
+"Hangs" means a wall line whose middle lies past the layer below it.
+
+| What was wrong with the print | What the G-code shows | Change |
+|---|---|---|
+| Ceiling: strings and loose strands, supports hard to remove | The fine lines for the joints between panels cut the first layer of the ceiling into patches. Each patch was edged by strands 21 mm long that hung: 1,745 mm in one layer, and 582 mm over the vestibules | A vault without joints or supports |
+| Two of the ribs on one side came loose and had to be glued | The ribs had flat undersides, so nearly the whole first line of each hung, 200 to 250 mm per rib. Those from 62 to 76" above the rail hung on one side of the car only | The undersides slope: each rib grows out of the wall in three layers and is 0.18 mm taller |
+| The shell needs screws nearer the middle | Not in the G-code: there were screws only at the ends, 277 mm apart | Two more near the middle |
+| A tab at the very ends of the interiors had to be cut off | The cutouts for the screw blocks began 0.77 mm from the end of the tray and left a strip there | The cutouts run out to the end |
+
+- **Ceiling.** The sides rise at 30 degrees, as before, but up to 146.6" above the rail instead of 134.5", where only 8.8 mm is left to bridge. 1.6 mm of roof remains over it. In the G-code of all five shells every line of that
+  layer runs straight across the car, 8.9 mm at most, and there is no support above 3.1 mm. It is less like the real ceiling, which is flat and 12" lower in the middle.
+- **Ribs.** Measured the same way, none of the ribs hangs any more, nor do the moldings along the window band or the lower edges of the window frames. What is left was in the first print too and gave no trouble: the tops of the windows, and a small step low on the body.
+  The four ribs on each shoulder of the roof are wider, and the outermost one, which began as a loose sliver, is gone.
+- **Screws near the middle.** One on each side, not across from each other, each in a gap in the equipment under the floor and as far as possible in the leg room between two rows. In inches from the front end, right side then left side:
+  Amfleet I coach 524 and 486, cafe car 500 and 494.5, Amfleet II 517 and 414, Metroliner as built 378 and 468, rebuilt 436 and 477. On the Amfleet I coach one battery box is 5" shorter than measured, to clear a screw head.
+  The blocks show inside, a little. The [R46](https://github.com/jsoltren/nyc_subway_r46) also has two screws in the middle of the car.
+- **Result for the plates:** 0.9 to 1.0 h and 8 to 9 g less per car, because the supports are gone.
 
 ## One plate per car
 `plates/Amfleet_plates.3mf`, written by `plates/make_plates.py`, after the M3's. Checked by slicing all three plates with Bambu Studio 2.9.2 from the command line, without slicing warnings, and measuring the G-code.
 Not checked: opening the project in the program's window, and a print of it.
 
-**The ceiling** was simplified as on the M3, so that a single line of supports is enough. Both heights stay. What changed:
+**The ceiling up to the first test print.** This is how it was before it became a vault (see "First test print"), kept for the measurements. The slicer gave no warning, and the bridges looked short enough, but it printed badly: the numbers below
+leave out the strands along the joints. It was simplified as on the M3, so that a single line of supports is enough. Both heights stayed. What changed:
 - One flat middle, 72" wide in the car and 86" over the vestibules, and sides that slope up to it at 30 degrees. Nothing hangs lower than what is beside it. The first version had the 60" panel hanging 2" below its coves, so it started in midair.
 - The middle is as wide as it is to leave the luggage racks open, and over the vestibules so that the slope ends above the door windows of the Amfleet II.
 - Joints between panels are lines 0.5 mm wide and two layers deep, right across the flat middle, the way the bridges run. Anything along the car would cut the bridges, so the light strips are left to paint.
@@ -187,8 +209,7 @@ The Amfleet I coach's plate, all with the 0.12 mm profile:
   "floating regions" in both halves of the Amfleet II's interior. The lower edges of its leg rests started in midair. Now the base of each seat reaches out to the leg rest at 45 degrees. The parts that are on no plate,
   `truck_metal`, `wheels`, and `wheels_metal`, were sliced the same way and give no warnings.
 - The reasons for this shape of ceiling and for these supports are in the M3's RESEARCH.md, "Lessons for the next car."
-- The step wells of the chassis stick out 1.5 mm from its floor, so they are marked for supports too: about 0.4 g. The shell has about 9 g.
-- New interiors fit the old shells, but the old interiors do not fit the new shells: checked for all three cars.
+- The step wells of the chassis stick out 1.5 mm from its floor, so they are marked for supports too. With those under the shell's six screw blocks that is about 0.8 g per car now.
 
 **Layout.** The Amfleet's shell and chassis have square ends, where the M3's are rounded, so they need more room. The best that the two can do side by side:
 
@@ -201,7 +222,7 @@ The Amfleet I coach's plate, all with the 0.12 mm profile:
 
 - The 0.75 mm is higher up, where the body and the step wells bulge. On the bed itself both stay 1.5 mm or more from the edge, like the M3.
 - The X1C cannot print the front left 18 x 28 mm, and draws purge and calibration lines along the front. Everything but the chassis stays clear of them; the chassis lies on its floor, which the interior covers.
-- The marks for supports are worked out from the numbers in `amfleet.scad`, so they follow if the ceiling is changed.
+- The marks for supports are worked out from the numbers in `amfleet.scad`, so they follow if the screw blocks are moved.
 
 ## The Metroliner
 Behind `metroliner.scad`. Here lengths are from the end wall at the **blind** end, the one without a cab; right and left are as the engineer sees them, looking out of the cab. Everything not listed is as on the Amfleet.
@@ -266,7 +287,7 @@ General Steel Industries' General 70, reports [40] and [41]. The drawings are fi
 
 ### Interior (G)
 **No floor plan was found.** 76 seats, two and two, are 19 rows: one at the narrow window and two at each of the nine others, 41" apart. 72 are 18 rows, 43" apart. Photos of 1974 [P45] show the seats, cloth in red and orange, the racks, and the engineer's desk.
-The restrooms at the blind end, the lockers and baggage racks behind the cab, and the way through the cab are guesses. The ceiling is the Amfleet's.
+The restrooms at the blind end, the lockers and baggage racks behind the cab, and the way through the cab are guesses. The ceiling is the Amfleet's, but it comes down over the cab, because the roof does.
 
 ### Paint schemes
 | Scheme | Copied from | How sure |

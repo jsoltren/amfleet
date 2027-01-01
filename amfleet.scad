@@ -64,7 +64,7 @@ door_x  = 21.5;  door_w = 28;  door_t = 126;                       // vestibule 
 door_ends = long ? [0] : [0,1];                                    // which ends have a vestibule
 band    = [80.9, 109.8];                                           // smooth painted band along the windows  [M]
 ribs_lo = [for (i=[0:8]) 53.5+2.87*i];                             // corrugations below it   [M]
-ribs_hi = [for (i=[0:6]) 115.6+2.9*i];                             // and above               [M]
+ribs_hi = [for (i=[0:7]) 115.6+2.9*i];                             // and above               [M]
 z_ribs  = 135;                                                     // from here up, over the roof, they are 1.2 mm apart  [S]
 trim_x  = [44.5, long ? Lb-4 : Lb-44.5];                           // corrugated part of the side [M]
 function ends(x) = [x, Lb-x];
@@ -83,6 +83,11 @@ x_in    = recess + 1.2;             // inside of the end walls, mm
 x_scr   = ends(door_x);             // shell screws, along the car, inches
 boss    = [5.2, 8.7, 5.0];          // shell screw blocks in the vestibules: width, inner edge from the center, height, mm
 y_scr   = 11.2;                     // shell screws, mm from the center line: inside of the step wells
+// Two more near the middle, so that shell and chassis cannot bow apart: [inches along the car, side]. Each is in a gap in the equipment under the floor,
+// and as far as it goes in the leg room between two rows, because nothing of the interior can stand over a block
+mid     = long ? [[414,-1],[517,1]] : cafe ? [[494.5,-1],[500,1]] : [[486,-1],[524,1]];
+mid_boss = [4.6, 10.4, 5.0];        // their blocks, as boss
+y_mid   = 12.6;                     // and how far out the screws are, mm
 z_seat  = 6.8;                      // where the heads of the truck screws bear, mm
 gap_sk  = .15;                      // between the shell and the step wells below it, mm
 
@@ -135,15 +140,20 @@ module end_door_2d() translate([0,s((z_floor+128)/2)]) rrect(s(30), s(128-z_floo
 module end_win_2d() translate([0,s(107)]) rrect(s(18), s(24), s(4));
 
 // ================= Shell =================
-module bands_2d(z, t=line) for (v=z) translate([-50,s(v)-t/2]) square([100,t]);
-module trims_2d() intersection() {
-  sec(relief);
-  union() {
-    bands_2d(ribs_lo);  bands_2d(ribs_hi);
-    bands_2d([band[0]-2, band[1]+2], .75);                                                          // moldings along the painted band
-  }
+// Raised lines along the car. They grow out from the wall in three steps of one layer each: with a flat underside their first layer hung in the air, and
+// some came off the first print. Each is .18 taller than t
+module ribs_2d(z, t=line) for (j=[1:3]) intersection() {
+  sec(relief*j/3);
+  for (v=z) translate([-50,s(v)-t/2+.12*(j-2)]) square([100,t+.06-.12*(j-2)]);
 }
-module roof_2d() intersection() { sec(relief); for (i=[-13:13]) translate([i*1.2-line/2,s(z_ribs)]) square([line,30]); }
+module trims_2d() {
+  ribs_2d(ribs_lo);  ribs_2d(ribs_hi);
+  ribs_2d([band[0]-2, band[1]+2], .75);                                                             // moldings along the painted band
+}
+module roof_2d() {
+  intersection() { sec(relief); for (i=[-8:8]) translate([i*1.2-line/2,s(z_ribs)]) square([line,30]); }
+  intersection() { sec(relief+.07); for (i=[9:12], k=[-1,1]) translate([k*i*1.2-.3,s(z_ribs)]) square([.6,30]); }       // wider and taller where the roof curves down
+}
 module trim() {
   difference() {
     union() {
@@ -157,13 +167,18 @@ module trim() {
     union() {
       both_ends() translate([-5,-50,0]) cube([5+s(2.6),100,100]);                                   // collar at each end
       both_sides() {
-        for (x=win_x) offset(line) win_2d(x);                                                          // filled: the openings are cut later
         for (i=door_ends) at_end2(i) { offset(line) door_2d(); translate([s(41.5)-line/2,s(z_sill)]) square([line,s(door_t+3-z_sill)]); }
-        rbox(463, 496, 58.5, 66.5, .5);                                                             // number board
-        if (!long) signs_2d();
-        if (cafe) boards_2d();
       }
       both_ends() translate([-5,-s(27),s(145)]) cube([5+s(98),s(54),20]);                           // smooth hood over the ends of the roof
+    }
+  }
+  for (j=[1:3]) intersection() {                                                                    // these grow out in steps too
+    body(relief*j/3);
+    both_sides() for (d=[0,-.12*(3-j)]) translate([0,d]) {
+      for (x=win_x) offset(line) win_2d(x);                                                         // filled: the openings are cut later
+      rbox(463, 496, 58.5, 66.5, .5);                                                               // number board
+      if (!long) signs_2d();
+      if (cafe) boards_2d();
     }
   }
   intersection() {                                                                                  // air intakes on the roof shoulders
@@ -203,29 +218,23 @@ module mounts() {
   }
   intersection() {
     inside(.3);
-    for (x=x_scr, k=[-1,1]) side(k) translate([s(x)-boss[0]/2,boss[1],zf]) cube([boss[0],10,boss[2]]);
+    union() {
+      for (x=x_scr, k=[-1,1]) side(k) translate([s(x)-boss[0]/2,boss[1],zf]) cube([boss[0],10,boss[2]]);
+      for (m=mid) side(m[1]) translate([s(m[0])-mid_boss[0]/2,mid_boss[1],zf]) cube([mid_boss[0],10,mid_boss[2]]);
+    }
   }
 }
-module screw_holes() for (x=x_scr, k=[-1,1]) translate([s(x),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
+module at_screws() { for (x=x_scr, k=[-1,1]) translate([s(x),k*y_scr,0]) children();  for (m=mid) translate([s(m[0]),m[1]*y_mid,0]) children(); }
+module screw_holes() at_screws() translate([0,0,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
 
-// Ceiling, from photos of both types (RESEARCH.md), simplified as on the M3 to print with a single line of supports down the middle: flat in the
-// middle, sides that rise 30 degrees from the walls, and nothing that hangs lower than what is beside it. Lower over the vestibules. Solid from here
-// up to the roof. plates/make_plates.py reads the numbers down to rise, to place the supports.
-z_pan  = 134.5;  y_pan  = 36;        // the high ceiling: height, and half width of the flat middle, which leaves the luggage racks open    [M][S]
-z_vest = 129;    y_vest = 43;        // the lower one at the ends: the sides end just above the door windows of the Amfleet II            [S]
-x_vest = 45.5;                       // how far it goes from each end
-rise   = 30;                         // slope of the sides, degrees: each layer carries half of the next
-module above_2d(z, y, up=0) translate([0,up]) scale(s(1)) let(w=70, zw=z-(w-y)*tan(rise)) polygon([[w,170],[-w,170],[-w,zw],[-y,z],[y,z],[w,zw]]);
-x_low  = ends(x_vest);               // where the high ceiling starts and ends
-module above(up=0) along([x_low[0]-.5,x_low[1]+.5]) above_2d(z_pan, y_pan, up);
-module above_low(up=0) for (x=[[-20,x_low[0]],[x_low[1],Lb+20]]) along(x) above_2d(z_vest, y_vest, up);
-// Joints between the panels, and the light at the doors, are only drawn: fine lines across the flat middle, the way the bridges run, from one side to
-// the other so that no bridge ends in midair. The real light strips run along the car. They would cut the bridges, so they are left to paint.
-module drawn(x, y, z) translate([s(x)-.25,-s(y+1.5),s(z)-1]) cube([.5,2*s(y+1.5),1+.24]);         // two layers deep
-module lights() {
-  for (i=[0:21]) drawn(68.8+40*i, y_pan, z_pan);
-  both_ends() for (x=[18,30]) drawn(x, y_vest, z_vest);
-}
+// Ceiling: a vault, so that it prints without supports. The sides rise 30 degrees from the walls, so each layer rests on half of the one below, up to
+// a crown that is narrow enough to bridge in one go. The real ceiling is flat and lower in the middle, and lower again over the vestibules. The first
+// version followed it, with a line of supports down the middle, and printed badly (RESEARCH.md, "First test print"). Solid from here up to the roof.
+z_crown = 146.6;                     // height of the crown: 1.6 mm of roof is left over it                                                [S]
+rise    = 30;                        // slope of the sides, degrees
+y_crown = 36-(z_crown-134.5)/tan(rise);                            // half width of the crown. The sides clear the luggage racks and the door windows
+module above_2d() scale(s(1)) let(w=70, zw=z_crown-(w-y_crown)*tan(rise)) polygon([[w,170],[-w,170],[-w,zw],[-y_crown,z_crown],[y_crown,z_crown],[w,zw]]);
+module above(up=0) translate([0,0,up]) along([-20,Lb+20]) above_2d();
 // Luggage rack in section (out, up). The real ones are about 20 in deep and nearly flat; these reach 11 in out and rise 45 degrees, so that they
 // print without supports
 module rack_2d() scale(s(1)) polygon([[58,111.5],[56.5,111.5],[45,123],[44,123],[44,126],[46,126],[46.4,124.5],[58,119]]);
@@ -238,7 +247,7 @@ module racks() for (k=[-1,1]) side(k) {
 }
 module ceiling() intersection() {
   inside(.2);
-  union() { difference() { union() { above(); above_low(); } lights(); } racks(); }
+  union() { above(); racks(); }
 }
 module shell() difference() {
   union() {
@@ -312,7 +321,7 @@ module louvers(k, x, zb) {
 module equipment() {
   if (cafe) equipment_cafe(); else equipment_coach();
   // k = -1, the same on all
-  cabinet(-1, [426,481], 21, latch=false);  cabinet(-1, [508,564], 21, latch=false);                // battery boxes
+  cabinet(-1, [426,long||cafe?481:476], 21, latch=false);  cabinet(-1, [508,564], 21, latch=false);                // battery boxes
   cabinet(-1, [571,608], 20);
   cabinet(-1, [623,641], 23, latch=false);
   compressor(-1, [665,721], 18);
@@ -425,7 +434,7 @@ module chassis() difference() {
   tip_sweep();                                              // room for pointed axles behind the brackets
   for (t=trucks) translate([s(t),0,z_piv-1]) cylinder(d=screw_pilot, h=4.7);
   for (x=x_coup) translate([x,0,z_coup-1]) cylinder(d=screw_pilot, h=6);
-  for (x=x_scr, k=[-1,1]) translate([s(x),k*y_scr,z_cb-1]) cylinder(d=screw_clear, h=5);
+  at_screws() translate([0,0,z_cb-1]) cylinder(d=screw_clear, h=5);
 }
 
 // ================= Interior =================
@@ -455,7 +464,7 @@ module bench(x, k, skip=0, n=2) at_floor(x) side(k) translate([0,yw,0]) rotate([
 // Top of anything that reaches the ceiling: it follows the shell's ceiling, .4 mm below it, and leaves the way up free for the luggage racks
 module under_ceiling() difference() {
   inside(-.35);
-  above(-.4);  above_low(-.4);
+  above(-.4);
   for (x=rack_x, k=[-1,1]) side(k) along([x[0]-1.2,x[1]+1.2]) hull() { offset(delta=.35) rack_2d(); translate([0,20]) offset(delta=.35) rack_2d(); }
 }
 module cross_wall(x, y0) for (k=[-1,1]) at_floor(x) side(k) {
@@ -549,10 +558,14 @@ module interior() difference() {
     intersection() { furniture(); under_ceiling(); linear_extrude(100) tray2d(e); }
     translate([0,0,zf]) linear_extrude(i_fl) tray2d();
   }
-  for (x=x_scr, k=[-1,1]) side(k) translate([s(x)-boss[0]/2-.4,boss[1]-.4,zf-1]) cube([boss[0]+.8,10,boss[2]+20]);   // screw blocks
+  for (i=[0,1], k=[-1,1]) side(k) let(a=s(x_scr[i])-boss[0]/2-.4, b=a+boss[0]+.8)                   // screw blocks. Right out to the end of the tray: a strip .8 mm wide was left there
+    translate([i==0 ? -5 : a,boss[1]-.4,zf-1]) cube([i==0 ? b+5 : open_end ? 30 : b-a,10,60]);
+  for (m=mid) side(m[1]) let(a=s(m[0])-mid_boss[0]/2-.3, b=a+mid_boss[0]+.6, j=s(x_half))           // the same in the middle. On to the joint of the halves if that is near: again no strip
+    translate([a,mid_boss[1]-.35,zf-1]) cube([(b<j && b>j-1.5 ? j+.01 : b)-a,10,60]);
   for (x=x_coup) translate([x,0,zf-1]) cylinder(d=2.6, h=2.6);                                      // coupler screws
 }
 // Cut square across, in the leg room between two rows, or beside the rear wall of the snack bar. Only the floor crosses there
+open_end = true;                                             // the tray ends right behind the last screw blocks. Not on the Metroliner, where the cab follows
 x_half   = cafe ? bar_x[1]-4.5 : row0 + floor((Lb/2-row0)/pitch)*pitch - (long ? 8.5 : 6);
 half_gap = 0;                                                // for a control in the checks
 module half(front) intersection() {
@@ -754,7 +767,7 @@ else if (is("check_sleeve"))   intersection() {            // sleeves on their a
 }
 else if (is("check_screws"))   touch() {                   // screws in place, with the way in for a screwdriver as wide as the head
   union() {
-    for (x=x_scr, k=[-1,1]) translate([s(x),k*y_scr,z_cb]) screw();
+    at_screws() translate([0,0,z_cb]) screw();
     for (t=trucks) translate([s(t),0,z_seat]) screw();
   }
   the_shell();  the_chassis();  the_interior();  trucks_on() truck();

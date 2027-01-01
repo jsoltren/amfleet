@@ -15,8 +15,9 @@
 
 ![A pair of Metroliner coaches as built, in Pennsylvania paint](docs/metroliner.jpg)
 
-Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Nothing here has been test-printed yet.** It passes the software checks under "Rebuilding," and the
-screws, axle clips, and wheels are based on those of the M3 below. Print one truck and one set of wheels first.
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **The first test print, an Amfleet, is done:** axles, wheels, and trucks
+fit perfectly. The shell, chassis, and interiors were then improved in the places that gave trouble, listed in [RESEARCH.md](RESEARCH.md) under "First test print." Those changes pass the software checks under "Rebuilding,"
+but have not been printed yet.
 
 ## Family photo
 ![NYC Subway R46, LIRR M3, and Amfleet I on three tracks](docs/family.jpg)
@@ -49,7 +50,7 @@ Neither of the others is needed to build this one.
 
 Trucks and wheels are the same for these three cars. A shell fits only the chassis and interior with the same word in their names.
 
-Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), 8 more for `wheels_hollow` (all self-tapping), glue for the interior and for
+Also needed per car: 8 screws M2 x 6 with 5 mm pan heads (6 for the shell, 2 for the trucks), 8 more for `wheels_hollow` (all self-tapping), glue for the interior and for
 the solid `wheels`, body-mount knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
 ![Exploded view of the Amfleet II: shell, the two halves of the interior, chassis, and trucks](docs/exploded.jpg)
@@ -65,9 +66,9 @@ You add screws, couplers, and glazing.
 
 | Plate | Time | Plastic |
 |---|---|---|
-| 1, Amfleet I coach | 9.0 h | 133 g |
-| 2, Amfleet I cafe car | 8.8 h | 141 g |
-| 3, Amfleet II coach | 8.8 h | 132 g |
+| 1, Amfleet I coach | 8.1 h | 125 g |
+| 2, Amfleet I cafe car | 7.9 h | 132 g |
+| 3, Amfleet II coach | 7.8 h | 124 g |
 
 ![First layer of the cafe car's plate, from the sliced file](docs/plate.png)
 
@@ -76,12 +77,12 @@ You add screws, couplers, and glazing.
    and for smooth PEI itself put the bed back to 55 °C.
 3. Slice, look at the preview, and print.
 
-- **These files slice without warnings but have not been printed yet.** One failed part can spoil the whole plate, so print a truck and a set of wheels by themselves first.
+- **These files slice without warnings, but this version of the shell, chassis, and interiors has not been printed yet.** One failed part can spoil the whole plate.
 - **Brims are cut off at the edge of the bed** at the ends of the shell and the chassis. That is fine.
 - **The chassis lies over the printer's purge lines** at the front right. That is fine too: it is the top of the floor, which the interior covers.
 - Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shell; outer brims for the chassis, interior, and axles, outer and inner for the shell.
-- **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under its four screw blocks and under the step wells of the chassis. The type is "tree (manual)," which supports only what
-  is marked. The marks are the part "where to support" inside the shell and the chassis, a support enforcer. Do not change the type to "tree (auto)": it adds supports to most of the shell, for about 1.4 h and 10 g more.
+- **Supports: only a little, near the bed:** under the shell's six screw blocks and the step wells of the chassis, less than 1 g in all. The ceiling needs none. The type is "tree (manual)," which supports only what
+  is marked. The marks are the part "where to support" inside the shell and the chassis, a support enforcer. Do not change the type to "tree (auto)": it adds supports in many more places, and those in the shell are hard to get out.
 - `python3 plates/make_plates.py` rebuilds the project from the STLs. It needs NumPy, and stops if parts come too close to each other or to the edge.
 
 ### Part by part
@@ -95,7 +96,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile (0.4 mm nozzle) | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell_...`, each | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (manual): a line down the middle, see below | 4.8 h | 70 g |
+| `shell_...`, each | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (manual): only under the screw blocks, see below | 3.8 h | 61 g |
 | `chassis_...`, each | 0.16mm Optimal, 5 mm outer brim | Tree (auto), on build plate only | 1.3 h | 34 g |
 | `interior_short_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.3 h | 14-15 g |
 | `interior_long_...`, each half | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.1-1.4 h | 12-16 g |
@@ -104,15 +105,16 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 | `wheels`, each | 0.12mm Fine, 5 mm outer brim for the two axles | none | 20 min | 1.8 g |
 | `wheels_hollow`, each | 0.12mm Fine, 5 mm outer brim for the two axles | none | 16 min | 1.6 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 14 min | 0.7 g |
-| `assembled_...`, each | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 7.9-8.1 h | 140-147 g |
+| `assembled_...`, each | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.0-9.2 h | 144-153 g |
 
-One car, all printed this way, is about 10 hours and 140 to 150 g.
+One car, all printed this way, is about 9 hours and 130 to 140 g.
 
-- **The shell needs one line of supports down the middle of its ceiling,** and a little under the four screw blocks at the ends. Scrape those flat, because the chassis seats there. To print a shell by itself, open the
-  project in `plates/`, where the line is set up, and delete everything else from its plate. The rest of the ceiling holds itself up: the sides rise at 30 degrees, and the flat middle bridges 7 to 10 mm to the line.
-  With no supports at all it would bridge 21 to 25 mm. The luggage racks need none.
+- **The shell needs supports only under its six screw blocks,** four at the ends and two near the middle, 2.5 mm above the bed. Scrape those flat, because the chassis seats there. To print a shell by itself, open the
+  project in `plates/`, where they are set up, and delete everything else from its plate. The ceiling is a vault that holds itself up: the sides rise at 30 degrees, and the crown bridges 9 mm straight across the car.
+  The luggage racks need none.
 - **The chassis needs only a few,** at its corners, under the ledges of the step wells. Any marks they leave do not show.
-- **Shells and interiors from before this change** (the commit "Add build plates") had another ceiling, which needed far more support. The new interiors fit the old shells, but the old interiors do not fit the new shells.
+- **Print the shell and the interior from the same version.** Since the first test print the ceiling is higher and there are screw blocks near the middle, so new interiors do not fit older shells, nor older interiors new shells.
+  The chassis has two more holes, and on the Amfleet I coach a shorter battery box; an older one fits under a new shell, without the two screws. Trucks and wheels have not changed.
   The Amfleet II's interiors from before the commit "Fix the leg rests" should not be printed: the leg rests started in midair.
 - If the axles fall out of the trucks, raise `clip_grip` in `amfleet.scad` by 0.04 at a time; if they are hard to push in, lower it. It does not change how freely they turn.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
@@ -125,7 +127,8 @@ The front is the restroom end. On the coaches it has the group of **four** windo
 3. Glue the two halves of the interior onto the chassis, front half at the front. On the Amfleet II that is the end of the chassis with the step wells.
    On the Amfleet I both ends have them. On its coach, the two small boxes with three sockets each are toward the rear; on the cafe car, the long air tank is toward the front. See `docs/chassis_labels.pdf`.
    Trim the brim off the cut edges first. Keep glue out of the screw holes.
-4. Lower the shell over both. Screw it on from below through the four holes near the ends, M2 x 6.
+4. Lower the shell over both. Screw it on from below, M2 x 6: first through the four holes near the ends, then through the two near the middle. Those two are on opposite sides and not across from each other, in gaps in the
+   equipment. They keep the long sides of the shell and the floor together.
 5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
    Do not use longer screws: they hit the end of the hole, or come up through the floor.
 6. Couplers go on the flat pads at each end.
@@ -233,7 +236,7 @@ The Amfleet took over the body, windows, and truck spacing of the Budd Metroline
 ![Noses of the two versions: Penn Central as built, and Amtrak Phase II rebuilt](docs/metroliner_noses.jpg)
 
 They ran in pairs, coupled blind end to blind end, with a cab at each outer end. **So print two of everything.** The snack bar coaches (850 to 869) and parlor cars (880 to 889) had other windows and are not modeled.
-Like the Amfleets, **none of this has been test-printed yet.**
+**No Metroliner has been test-printed yet.** What the first Amfleet taught is built in.
 
 ### Parts and plates
 
@@ -252,10 +255,10 @@ Everything for a car fits on one plate, and each project has two identical plate
 
 | Project | Each plate | Plastic |
 |---|---|---|
-| `plates/Metroliner_plates.3mf`, as built | 9.6 h | 141 g |
-| `plates/Metroliner_rebuilt_plates.3mf` | 9.8 h | 145 g |
+| `plates/Metroliner_plates.3mf`, as built | 8.7 h | 133 g |
+| `plates/Metroliner_rebuilt_plates.3mf` | 8.9 h | 137 g |
 
-- Print them as described under "The quick way," with the same settings, bed, and line of supports. Both slice without warnings in Bambu Studio 2.9.2.
+- Print them as described under "The quick way," with the same settings, bed, and supports. Both slice without warnings in Bambu Studio 2.9.2.
 - Part by part, use the Amfleet's settings in the table above. A `truck_metroliner` takes 22 minutes and 2.4 g and the pantograph 15 minutes and 1.9 g, both with 0.12mm Fine and no supports.
 - The `assembled_...` files need supports all over, and the slicer still warns of overhangs. They are not meant for a good print.
 - For another car: `python3 plates/make_plates.py metroliner` or `metroliner_rebuilt` rebuilds a project from the STLs.
@@ -325,8 +328,9 @@ See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
   rods is part of the chassis, because on the real car too it stays square to the body while the frame turns under it.
 - Corrugations are fewer and coarser than the real ones, most of all on the roof, so that a 0.4 mm nozzle can print them.
 - Seats are solid underneath. Luggage racks rise at 45 degrees, to print without supports.
-- **The ceiling** is simplified to print with little support: flat in the middle, with straight sloping sides where the real one has coves. The joints between its panels are fine lines. The two light strips along the car are left
-  out; paint them, 7.3 to 8.3 mm from the center line, or more easily along the crease where the slope begins, at 10.5 mm.
+- **The ceiling** is not like the real one, so that it prints without supports: a vault with straight sloping sides and a narrow flat crown, the same from end to end. The real one is flat and lower in the middle, with coves and two
+  light strips along the car, and lower again over the vestibules. To paint the strips, put them along the edges of the crown, 4.4 mm from the center line.
+- **Two screw blocks near the middle** of the shell, each 4.6 mm long and 5 mm high, stand on the floor against the sides. They are not on the real car. They take some leg room and the edge of a seat, and on the cafe car a piece of the counter along the wall.
 - Left out: tread brakes, hoses and cables at the ends, grab irons, and coupler details.
 
 ## To do

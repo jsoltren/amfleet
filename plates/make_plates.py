@@ -35,8 +35,8 @@ CHASSIS = dict(SUPPORT, brim_width=4.5, brim_type='outer_only')
 PLACES = {
     'shell':          (8.1,   [(128.06, 153.22)]),
     'chassis':        (188.1, [(126.61, 101.18)]),
-    'interior front': (-36.9, [(169, 179)]),
-    'interior rear':  (-36.9, [(84, 75)]),
+    'interior front': (-36.9, [(170.9, 177.4)]),
+    'interior rear':  (-36.9, [(82.5, 77)]),
     'truck':          (0,     [(234, 243), (234, 222)]),
     'wheels':         (0,     [(240, 197), (196, 240)]),
     'axle':           (0,     [(206, 217), (191, 217), (206, 202), (220, 203)]),
@@ -45,8 +45,8 @@ PLACES = {
 PLACES_M = {
     'shell':            (8.3,   [(127.9, 153.7)]),
     'chassis':          (188.3, [(127.0, 100.4)]),
-    'interior front':   (-36.7, [(174.4, 171.8)]),
-    'interior rear':    (-36.7, [(70.9, 91.4)]),
+    'interior front':   (-36.7, [(176.3, 171.1)]),
+    'interior rear':    (-36.7, [(71.3, 91.4)]),
     'truck':            (53.3,  [(226.4, 180.5), (177.2, 217.0)]),
     'pantograph deck':  (90,    [(41.1, 44.2)]),
     'pantograph frame': (90,    [(241.8, 226.5)]),
@@ -67,22 +67,19 @@ IN = 25.4 / number('scale_ratio')
 LB, SILL, FLOOR = number('Lb'), number('z_sill'), number('z_floor')
 BLOCK = json.loads(re.search(r'\bboss\s*=\s*(\[[^]]*\])', SCAD)[1])
 
-# A single line of supports, WIDE mm to each side, goes along the middle of each part of the shell's ceiling and stops SHORT mm from the steps in it:
-# with 1.2, two lines beside the steps bridge 12 to 16 mm.
-WIDE, SHORT = 3, .8
+def mid(car):
+    """The screws near the middle: [inches along the car, side]."""
+    m = re.search(r'\bmid\s*=\s*long \? (.*?) : cafe \? (.*?) : (.*?);', SCAD).groups()
+    r = re.search(r'\bmid\s*=\s*hump \? (.*?) : (.*?);', METRO).groups()
+    return json.loads(dict(long=m[0], cafe=m[1], short=m[2], metroliner_rebuilt=r[0], metroliner=r[1])[car])
+MID = json.loads(re.search(r'\bmid_boss\s*=\s*(\[[^]]*\])', SCAD)[1])
+
 def shell_boxes(car):
-    """Along the car from its middle, across it, and up from the bed, mm: the ceiling, high and at both ends, and the four screw blocks beside the doors."""
-    half, up = LB / 2 * IN, lambda z: (z - SILL) * IN
-    high, low = up(number('z_pan')), up(number('z_vest'))
-    if car.startswith('metroliner'): ends, doors, last = pair('x_low'), (number('door_x'), sum(pair('cab_door')) / 2), 984.5      # the nose slopes back
-    else: ends, doors, last = [f(number('x_vest')) for f in (float, LB.__sub__)], [f(number('door_x')) for f in (float, LB.__sub__)], LB - 1.3 / IN
-    a, b = (x * IN - half for x in ends)
-    out = [((a + SHORT, b - SHORT), (-WIDE, WIDE), (high - .5, high + 1.5))]
-    for lo, hi, door in ((-half + 1.3, a, doors[0]), (b, last * IN - half, doors[1])):
-        out.append(((lo + SHORT, hi - SHORT), (-WIDE, WIDE), (low - .5, low + 1.5)))
-        x = door * IN - half
-        out += [((x - BLOCK[0] / 2, x + BLOCK[0] / 2), y, (up(FLOOR) - .9, up(FLOOR) + .9)) for y in ((-15.5, -BLOCK[1]), (BLOCK[1], 15.5))]
-    return out
+    """Along the car from its middle, across it, and up from the bed, mm: the screw blocks, four beside the doors and two near the middle. The ceiling needs no supports."""
+    half, z = LB / 2 * IN, (FLOOR - SILL) * IN
+    doors = (number('door_x'), sum(pair('cab_door')) / 2 if car.startswith('metroliner') else LB - number('door_x'))
+    blocks = [(x, k, BLOCK) for x in doors for k in (-1, 1)] + [(x, k, MID) for x, k in mid(car)]
+    return [((x * IN - half - w / 2, x * IN - half + w / 2), tuple(sorted((k * y, k * 15.5))), (z - .9, z + .9)) for x, k, (w, y, _) in blocks]
 
 def chassis_boxes(car):
     """The step wells stick out from the floor. It lies upside down: up from the bed is down on the car."""

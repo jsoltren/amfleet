@@ -34,7 +34,7 @@ PARTS = [
  ('R8', 670, 703, 30, 40, LIKELY, '480 V connections', '670-703, 31-39', 'Same as R7'),
  ('L1', 221, 247, 21, -36, UNKNOWN, 'Cabinet', '211-245, 21-31', 'Moved, and cut short, to clear the truck in curves'),
  ('L2t', 307, 389, 21, -32, LIKELY, 'Waste tank?', '307-389, 21-37', 'Slanted end. Not on Amfleet I 21020'),
- ('L3', 426, 481, 21, -36, LIKELY, 'Battery box', '426-481, 21-41', ''),
+ ('L3', 426, 481, 21, -36, LIKELY, 'Battery box', '426-481, 21-41', 'On Amfleet I 5 in shorter, for a shell screw'),
  ('L4', 508, 564, 21, -36, LIKELY, 'Battery box', '508-564, 22-41', ''),
  ('L5', 571, 608, 20, -36, UNKNOWN, 'Cabinet', '571-608, 20-42', ''),
  ('L6', 623, 641, 23, -36, UNKNOWN, 'Small cabinet', '623-641, 23-41', ''),
@@ -69,7 +69,7 @@ def parts(car, side=''):
 
 # id, x, y, name, note, status, how far its badge is from the middle on the page (up: left side of the car)
 STRUCT = [
- ('S1', 21.5, 41, 'Shell screw, 4 places', 'M2 x 6, up into the blocks in the shell', MODEL, 97),
+ ('S1', 21.5, 41, 'Shell screw, 6 places', 'M2 x 6, up into the shell. Two are near the middle', MODEL, 97),
  ('S2', 26, 0, 'Coupler pad and screw', 'Both ends, for a Kadee-type box', MODEL, -97),
  ('S3', 139, 0, 'Socket for the truck, and screw', 'Both trucks. M2 x 6; the truck turns in it', MODEL, -97),
  ('S4', 560, 0, 'Center spine', 'Stiffens the floor', MODEL, -97),

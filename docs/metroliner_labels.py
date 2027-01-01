@@ -43,7 +43,7 @@ REBUILT = [
 ]
 CARS = {'metroliner': ('as built', RIGHT + BUILT), 'metroliner_rebuilt': ('rebuilt 1979-80', RIGHT + REBUILT)}
 STRUCT = [
- ('S1', 21.5, 41, 'Shell screw, 4 places', 'M2 x 6, up into the blocks in the shell', MODEL, 97),
+ ('S1', 21.5, 41, 'Shell screw, 6 places', 'M2 x 6, up into the shell. Two are near the middle', MODEL, 97),
  ('S2', 26, 0, 'Coupler pad and screw', 'Both ends, for a Kadee-type box', MODEL, -80),
  ('S3', 139, 0, 'Socket for the truck, and screw', 'Both trucks. M2 x 6; the truck turns in it', MODEL, -97),
  ('S4', 505, 0, 'Main transformer', 'Under the middle of the car', SEEN, -99),
